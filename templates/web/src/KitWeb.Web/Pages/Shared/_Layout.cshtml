@@ -25,7 +25,7 @@
                 <div id="menu-principal" class="collapse navbar-collapse">
                     <ul class="navbar-nav me-auto">
                         <li class="nav-item"><a class="nav-link" asp-page="/Index">Inicio</a></li>
-                        @* Menú de las entidades: un <li> por cada Pages/{Entities}/Index (lo indica `dotnet new kitweb-entity`). *@
+                        @* Menú de las entidades: un <li> por cada Pages/{Entities}/Index (lo indica `dotnet new KIT_ENTITY_TEMPLATE_NAME`). *@
                     </ul>
                     @* Con seguridad: sesión, cuenta y administración. Sin seguridad el partial no existe y no se pinta nada. *@
                     <partial name="_LoginPartial" optional="true" />

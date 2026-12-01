@@ -37,7 +37,7 @@ public static class Permissions
         public const string Read = "audit.read";   // bitácora de seguridad (/Admin/SecurityEvents)
     }
 
-    // ---- Entidades de negocio: una clase anidada por entidad (la indica `dotnet new kitweb-entity`) ----
+    // ---- Entidades de negocio: una clase anidada por entidad (la indica `dotnet new KIT_ENTITY_TEMPLATE_NAME`) ----
 
     /// <summary>Todos los permisos declarados arriba (por reflexión).</summary>
     public static IReadOnlyList<string> All { get; } = typeof(Permissions)

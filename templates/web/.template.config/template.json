@@ -122,6 +122,14 @@
     "smtpEmail": {
       "type": "computed",
       "value": "(email == \"smtp\")"
+    },
+    "entityTemplateName": {
+      "type": "generated",
+      "generator": "constant",
+      "parameters": {
+        "value": "kitweb-entity"
+      },
+      "replaces": "KIT_ENTITY_TEMPLATE_NAME"
     }
   },
   "sources": [

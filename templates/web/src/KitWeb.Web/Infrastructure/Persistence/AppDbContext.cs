@@ -26,7 +26,7 @@ public class AppDbContext(DbContextOptions<AppDbContext> options)
     public DbSet<SecurityEvent> SecurityEvents => Set<SecurityEvent>();
 #endif
 
-    // Entidades de negocio: un DbSet por entidad (lo indica `dotnet new kitweb-entity`). Define el nombre de la tabla.
+    // Entidades de negocio: un DbSet por entidad (lo indica `dotnet new KIT_ENTITY_TEMPLATE_NAME`). Define el nombre de la tabla.
 
     // Todas las fechas se guardan y se leen como UTC (Kind = Utc). La vista las convierte con DisplayTime (standards/15).
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
