@@ -1,0 +1,54 @@
+@inject IConfiguration Configuration
+@{
+    var appName = Configuration["App:AppName"] ?? "KitWeb";
+}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @appName</title>
+    <link rel="icon" href="~/favicon.ico" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <a class="visually-hidden-focusable" href="#contenido">Saltar al contenido</a>
+    <header>
+        <nav class="navbar navbar-expand-sm bg-body border-bottom mb-3">
+            <div class="container">
+                <a class="navbar-brand" asp-page="/Index">@appName</a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#menu-principal"
+                        aria-controls="menu-principal" aria-expanded="false" aria-label="Abrir menú">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div id="menu-principal" class="collapse navbar-collapse">
+                    <ul class="navbar-nav me-auto">
+                        <li class="nav-item"><a class="nav-link" asp-page="/Index">Inicio</a></li>
+                        @* Menú de las entidades: un <li> por cada Pages/{Entities}/Index (lo indica `dotnet new kitweb-entity`). *@
+                    </ul>
+                    @* Con seguridad: sesión, cuenta y administración. Sin seguridad el partial no existe y no se pinta nada. *@
+                    <partial name="_LoginPartial" optional="true" />
+                </div>
+            </div>
+        </nav>
+    </header>
+    <div class="container">
+        <main id="contenido" role="main" class="pb-3">
+            <partial name="_StatusMessage" />
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="border-top footer text-body-secondary">
+        <div class="container py-3">&copy; @DateTime.UtcNow.Year - @appName</div>
+    </footer>
+
+    @* Sin CDN ni scripts inline: la CSP solo permite archivos del propio sitio (standards/09). *@
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

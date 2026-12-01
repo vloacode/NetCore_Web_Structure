@@ -1,0 +1,8 @@
+@page
+@model RegisterConfirmationModel
+@{
+    ViewData["Title"] = "Revisa tu email";
+}
+<h1 class="h3">@ViewData["Title"]</h1>
+<p>Te enviamos un enlace para confirmar tu cuenta. Ábrelo para poder iniciar sesión.</p>
+<p class="small">¿No llegó? <a asp-page="./ResendEmailConfirmation">Reenviar el email</a>.</p>

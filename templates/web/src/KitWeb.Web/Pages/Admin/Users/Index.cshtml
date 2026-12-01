@@ -1,0 +1,47 @@
+@page
+@model IndexModel
+@inject DisplayTime Time
+@{
+    ViewData["Title"] = "Usuarios";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    <a asp-page="./Create" class="btn btn-primary">Nuevo usuario</a>
+</div>
+<form method="get" class="row g-2 mb-3" role="search">
+    <div class="col-md-5"><input asp-for="Filter.Search" class="form-control" placeholder="Buscar por email o nombre" aria-label="Buscar" /></div>
+    <div class="col-md-3">
+        <select asp-for="Filter.Role" asp-items="Model.RoleOptions" class="form-select" aria-label="Rol">
+            <option value="">Todos los roles</option>
+        </select>
+    </div>
+    <div class="col-md-2">
+        <select asp-for="Filter.IsActive" class="form-select" aria-label="Estado">
+            <option value="">Todos</option>
+            <option value="true">Activos</option>
+            <option value="false">Inactivos</option>
+        </select>
+    </div>
+    <div class="col-md-2"><button type="submit" class="btn btn-outline-secondary w-100">Filtrar</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+    <thead><tr><th>Email</th><th>Nombre</th><th>Roles</th><th>Estado</th></tr></thead>
+    <tbody>
+    @foreach (var user in Model.Users.Items)
+    {
+        <tr>
+            <td><a asp-page="./Details" asp-route-id="@user.Id">@user.Email</a></td>
+            <td>@user.FullName</td>
+            <td>@string.Join(", ", user.Roles)</td>
+            <td>
+                @if (!user.IsActive) { <span class="badge text-bg-secondary">Inactivo</span> }
+                @if (user.IsLockedOut) { <span class="badge text-bg-danger">Bloqueado</span> }
+                @if (!user.EmailConfirmed) { <span class="badge text-bg-warning">Sin confirmar</span> }
+            </td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<partial name="_Pager" model="PagerModel.From(Model.Users, Request.Query)" />

@@ -1,0 +1,26 @@
+@model PagerModel
+@* Paginación de los listados. Conserva los filtros del formulario GET (Model.RouteValues). *@
+@if (Model.TotalPages > 1)
+{
+    <nav aria-label="Paginación">
+        <ul class="pagination">
+            <li class="page-item @(Model.PageNumber > 1 ? "" : "disabled")">
+                <a class="page-link" asp-all-route-data="Model.For(Model.PageNumber - 1)">Anterior</a>
+            </li>
+            @for (var i = Model.FirstPage; i <= Model.LastPage; i++)
+            {
+                <li class="page-item @(i == Model.PageNumber ? "active" : "")" aria-current="@(i == Model.PageNumber ? "page" : null)">
+                    <a class="page-link" asp-all-route-data="Model.For(i)">@i</a>
+                </li>
+            }
+            <li class="page-item @(Model.PageNumber < Model.TotalPages ? "" : "disabled")">
+                <a class="page-link" asp-all-route-data="Model.For(Model.PageNumber + 1)">Siguiente</a>
+            </li>
+        </ul>
+        <p class="text-body-secondary small">@Model.TotalCount registro(s) · página @Model.PageNumber de @Model.TotalPages</p>
+    </nav>
+}
+else
+{
+    <p class="text-body-secondary small">@Model.TotalCount registro(s)</p>
+}

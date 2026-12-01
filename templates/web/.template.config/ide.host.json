@@ -1,0 +1,11 @@
+{
+  "$schema": "http://json.schemastore.org/ide.host",
+  "icon": "",
+  "symbolInfo": [
+    { "id": "security", "name": { "text": "Seguridad: usuarios, login con cookie, 2FA, roles y permisos" }, "isVisible": true },
+    { "id": "database", "name": { "text": "Base de datos" }, "isVisible": true },
+    { "id": "key", "name": { "text": "Llave primaria de todas las tablas (Guid, int o long)" }, "isVisible": true },
+    { "id": "email", "name": { "text": "Emails (log o SMTP con MailKit)" }, "isVisible": true },
+    { "id": "framework", "isVisible": false }
+  ]
+}

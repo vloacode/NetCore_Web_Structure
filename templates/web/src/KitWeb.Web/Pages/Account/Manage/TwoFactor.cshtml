@@ -1,0 +1,34 @@
+@page
+@model TwoFactorModel
+@{
+    ViewData["Title"] = "Verificación en dos pasos";
+}
+<div class="row">
+    <div class="col-md-3"><partial name="_ManageNav" /></div>
+    <div class="col-md-9">
+        <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+        @if (Model.Status.IsEnabled)
+        {
+            <div class="alert alert-success">La verificación en dos pasos está activa.</div>
+            <p>Te quedan <strong>@Model.Status.RecoveryCodesLeft</strong> códigos de recuperación.</p>
+            <form method="post" asp-page-handler="RegenerateCodes" class="mb-4">
+                <button type="submit" class="btn btn-outline-secondary" data-confirm="Los códigos anteriores dejarán de funcionar. ¿Continuar?">Generar códigos nuevos</button>
+            </form>
+            <h2 class="h5">Desactivar</h2>
+            <form method="post" asp-page-handler="Disable">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Password" class="form-label">Contraseña</label>
+        <input asp-for="Input.Password" type="password" class="form-control" autocomplete="current-password" />
+        <span asp-validation-for="Input.Password"></span>
+    </div>
+                <button type="submit" class="btn btn-outline-danger">Desactivar verificación en dos pasos</button>
+            </form>
+        }
+        else
+        {
+            <p>Protege tu cuenta pidiendo un código de una app autenticadora (Google Authenticator, Microsoft Authenticator, 1Password…) al iniciar sesión.</p>
+            <a asp-page="./EnableAuthenticator" class="btn btn-primary">Activar</a>
+        }
+    </div>
+</div>

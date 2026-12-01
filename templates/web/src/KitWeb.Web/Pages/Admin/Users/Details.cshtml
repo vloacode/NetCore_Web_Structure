@@ -1,0 +1,23 @@
+@page "{id}"
+@model DetailsModel
+@inject DisplayTime Time
+@{
+    ViewData["Title"] = Model.UserDetail.Email;
+    var now = DateTimeOffset.UtcNow;
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@Model.UserDetail.Email</h1>
+    <a asp-page="./Edit" asp-route-id="@Model.UserDetail.Id" class="btn btn-primary">Administrar</a>
+</div>
+<dl class="row">
+    <dt class="col-sm-3">Nombre</dt><dd class="col-sm-9">@Model.UserDetail.FirstName @Model.UserDetail.LastName</dd>
+    <dt class="col-sm-3">Teléfono</dt><dd class="col-sm-9">@Model.UserDetail.PhoneNumber</dd>
+    <dt class="col-sm-3">Roles</dt><dd class="col-sm-9">@string.Join(", ", Model.UserDetail.Roles)</dd>
+    <dt class="col-sm-3">Activo</dt><dd class="col-sm-9">@(Model.UserDetail.IsActive ? "Sí" : "No")</dd>
+    <dt class="col-sm-3">Email confirmado</dt><dd class="col-sm-9">@(Model.UserDetail.EmailConfirmed ? "Sí" : "No")</dd>
+    <dt class="col-sm-3">Verificación en dos pasos</dt><dd class="col-sm-9">@(Model.UserDetail.TwoFactorEnabled ? "Activa" : "No")</dd>
+    <dt class="col-sm-3">Bloqueado</dt><dd class="col-sm-9">@(Model.UserDetail.IsLockedOut(now) ? "Hasta " + Time.Format(Model.UserDetail.LockoutEnd) : "No")</dd>
+    <dt class="col-sm-3">Creado</dt><dd class="col-sm-9">@Time.Format(Model.UserDetail.CreatedAt)</dd>
+    <dt class="col-sm-3">Último ingreso</dt><dd class="col-sm-9">@Time.Format(Model.UserDetail.LastLoginAt)</dd>
+</dl>
+<a asp-page="./Index">Volver a la lista</a>

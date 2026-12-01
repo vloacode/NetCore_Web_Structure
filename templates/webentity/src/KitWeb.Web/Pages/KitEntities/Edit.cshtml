@@ -1,0 +1,42 @@
+@page "{id}"
+@model EditModel
+@{
+    ViewData["Title"] = "Editar KitEntity";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<div class="row"><div class="col-lg-6">
+<form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Input.Name" class="form-label">Nombre</label>
+        <input asp-for="Input.Name" class="form-control" />
+        <span asp-validation-for="Input.Name"></span>
+    </div>
+@*#if (code)*@
+    <p class="form-text">Código: <strong>@Model.Code</strong> (no se modifica)</p>
+@*#endif*@
+@*#if (active)*@
+    <div class="form-check mb-3">
+        <input asp-for="Input.IsActive" class="form-check-input" />
+        <label asp-for="Input.IsActive" class="form-check-label">Activo</label>
+    </div>
+@*#endif*@
+@*#if (hasParent)*@
+    <div class="mb-3">
+        <label asp-for="Input.KitParentId" class="form-label">KitParent</label>
+        <select asp-for="Input.KitParentId" asp-items="Model.KitParentOptions" class="form-select">
+            <option value="">Seleccione…</option>
+        </select>
+        <span asp-validation-for="Input.KitParentId"></span>
+    </div>
+@*#endif*@
+    @* Concurrencia optimista: si otro usuario guardó después de abrir este formulario, el service lo rechaza. *@
+    <input asp-for="Input.RowVersion" type="hidden" />
+    <button type="submit" class="btn btn-primary">Guardar</button>
+    <a asp-page="./Details" asp-route-id="@Model.Id" class="btn btn-link">Cancelar</a>
+</form>
+</div></div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

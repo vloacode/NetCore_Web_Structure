@@ -1,0 +1,8 @@
+@page
+@model AccessDeniedModel
+@{
+    ViewData["Title"] = "Acceso denegado";
+}
+<h1 class="h3">@ViewData["Title"]</h1>
+<p>No tienes permiso para ver esta página. Si crees que es un error, pide acceso a un administrador.</p>
+<a asp-page="/Index" class="btn btn-outline-primary">Volver al inicio</a>

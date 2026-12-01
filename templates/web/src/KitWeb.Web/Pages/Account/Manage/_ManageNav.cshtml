@@ -1,0 +1,10 @@
+@{
+    var current = ViewContext.RouteData.Values["page"] as string;
+    string Active(string page) => string.Equals(current, page, StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+<nav class="nav nav-pills flex-column mb-3" aria-label="Mi cuenta">
+    <a class="nav-link @Active("/Account/Manage/Index")" asp-page="./Index">Perfil</a>
+    <a class="nav-link @Active("/Account/Manage/Email")" asp-page="./Email">Email</a>
+    <a class="nav-link @Active("/Account/Manage/ChangePassword")" asp-page="./ChangePassword">Contraseña</a>
+    <a class="nav-link @Active("/Account/Manage/TwoFactor")" asp-page="./TwoFactor">Verificación en dos pasos</a>
+</nav>

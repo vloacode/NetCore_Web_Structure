@@ -1,0 +1,22 @@
+@page
+@model RecoveryCodesModel
+@{
+    ViewData["Title"] = "Códigos de recuperación";
+}
+<div class="row">
+    <div class="col-md-3"><partial name="_ManageNav" /></div>
+    <div class="col-md-9">
+        <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+        <div class="alert alert-warning">
+            Guarda estos códigos en un lugar seguro. Cada uno sirve una sola vez para entrar si pierdes el teléfono.
+            No se volverán a mostrar.
+        </div>
+        <ul class="list-unstyled recovery-codes">
+            @foreach (var code in Model.Codes)
+            {
+                <li><code>@code</code></li>
+            }
+        </ul>
+        <a asp-page="./TwoFactor" class="btn btn-primary">Listo</a>
+    </div>
+</div>

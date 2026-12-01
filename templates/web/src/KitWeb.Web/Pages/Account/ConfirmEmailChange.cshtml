@@ -1,0 +1,14 @@
+@page
+@model ConfirmEmailChangeModel
+@{
+    ViewData["Title"] = "Confirmar cambio de email";
+}
+<h1 class="h3">@ViewData["Title"]</h1>
+@if (Model.Succeeded)
+{
+    <p>Tu email fue actualizado. Las sesiones abiertas en otros equipos se cerrarán.</p>
+}
+else
+{
+    <p class="text-danger">El enlace es inválido o expiró.</p>
+}

@@ -1,0 +1,168 @@
+{
+  "$schema": "http://json.schemastore.org/template",
+  "author": "NetCore_Web_Structure",
+  "classifications": [
+    "Web",
+    "Razor Pages",
+    "ASP.NET Core"
+  ],
+  "identity": "NetCoreWebStructure.Web",
+  "name": "ASP.NET Core Razor Pages (kit NetCore_Web_Structure)",
+  "description": "Aplicación web Razor Pages con EF Core (Repository + Unit of Work), FluentValidation, OpenTelemetry, CSP estricta y, opcionalmente, Identity local con cookie + 2FA + permisos.",
+  "shortName": "kitweb",
+  "sourceName": "KitWeb",
+  "preferNameDirectory": true,
+  "tags": {
+    "language": "C#",
+    "type": "solution"
+  },
+  "guids": [
+    "8c3e5f1a-2d4b-4e6f-9a7c-0b1d2e3f4a5b"
+  ],
+  "symbols": {
+    "security": {
+      "type": "parameter",
+      "datatype": "bool",
+      "defaultValue": "true",
+      "description": "Identity local con cookie + 2FA + roles y permisos. false = sitio público sin usuarios."
+    },
+    "database": {
+      "type": "parameter",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "sqlserver",
+          "description": "SQL Server"
+        },
+        {
+          "choice": "postgresql",
+          "description": "PostgreSQL (Npgsql, nombres snake_case)"
+        }
+      ],
+      "defaultValue": "sqlserver",
+      "description": "Motor de base de datos."
+    },
+    "key": {
+      "type": "parameter",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "guid",
+          "description": "Guid v7 (ordenable por fecha; no revela cuántos registros hay)"
+        },
+        {
+          "choice": "int",
+          "description": "int identity"
+        },
+        {
+          "choice": "long",
+          "description": "long (bigint) identity"
+        }
+      ],
+      "defaultValue": "guid",
+      "description": "Tipo de la llave primaria de TODAS las tablas (usuarios, roles y entidades) y, por lo tanto, de sus FK. Queda como alias global EntityKey."
+    },
+    "email": {
+      "type": "parameter",
+      "datatype": "choice",
+      "choices": [
+        {
+          "choice": "log",
+          "description": "Emails al log (desarrollo)"
+        },
+        {
+          "choice": "smtp",
+          "description": "SMTP real con MailKit (+ Mailpit en docker-compose)"
+        }
+      ],
+      "defaultValue": "log",
+      "description": "Envío de emails (confirmación, recuperación de contraseña, avisos de seguridad)."
+    },
+    "framework": {
+      "type": "parameter",
+      "datatype": "text",
+      "defaultValue": "net10.0",
+      "replaces": "net10.0",
+      "description": "TargetFramework (LTS vigente por defecto; ver standards/16)."
+    },
+    "dockerTag": {
+      "type": "generated",
+      "generator": "regex",
+      "parameters": {
+        "source": "framework",
+        "steps": [
+          {
+            "regex": "^net",
+            "replacement": "DOTNET_VERSION="
+          }
+        ]
+      },
+      "replaces": "DOTNET_VERSION=10.0"
+    },
+    "sqlserver": {
+      "type": "computed",
+      "value": "(database == \"sqlserver\")"
+    },
+    "postgresql": {
+      "type": "computed",
+      "value": "(database == \"postgresql\")"
+    },
+    "keyGuid": {
+      "type": "computed",
+      "value": "(key == \"guid\")"
+    },
+    "keyInt": {
+      "type": "computed",
+      "value": "(key == \"int\")"
+    },
+    "keyLong": {
+      "type": "computed",
+      "value": "(key == \"long\")"
+    },
+    "smtpEmail": {
+      "type": "computed",
+      "value": "(email == \"smtp\")"
+    }
+  },
+  "sources": [
+    {
+      "modifiers": [
+        {
+          "condition": "(!security)",
+          "exclude": [
+            "src/KitWeb.Web/Extensions/SecurityExtensions.cs",
+            "src/KitWeb.Web/Infrastructure/Identity/**",
+            "src/KitWeb.Web/Infrastructure/Persistence/Configurations/IdentityConfigurations.cs",
+            "src/KitWeb.Web/Infrastructure/Persistence/DatabaseSeeder.cs",
+            "src/KitWeb.Web/Application/Features/Auth/**",
+            "src/KitWeb.Web/Application/Common/Security/**",
+            "src/KitWeb.Web/Web/Authorization/**",
+            "src/KitWeb.Web/Pages/Account/**",
+            "src/KitWeb.Web/Pages/Admin/**",
+            "src/KitWeb.Web/Pages/Shared/_LoginPartial.cshtml",
+            "tests/KitWeb.IntegrationTests/TestUsers.cs",
+            "tests/KitWeb.IntegrationTests/AccountTests.cs",
+            "tests/KitWeb.IntegrationTests/AdminTests.cs",
+            "tests/KitWeb.IntegrationTests/SecurityAuditTests.cs"
+          ]
+        },
+        {
+          "condition": "(security)",
+          "exclude": [
+            "src/KitWeb.Web/Infrastructure/Services/**"
+          ]
+        },
+        {
+          "condition": "(!smtpEmail)",
+          "exclude": [
+            "src/KitWeb.Web/Infrastructure/Email/SmtpEmailSender.cs"
+          ]
+        }
+      ],
+      "copyOnly": [
+        "**/wwwroot/lib/**",
+        "**/*.ico"
+      ]
+    }
+  ]
+}

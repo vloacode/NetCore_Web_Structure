@@ -1,0 +1,12 @@
+@page "{id}"
+@model DeleteModel
+@{
+    ViewData["Title"] = "Eliminar KitEntity";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+<p>¿Seguro que quieres eliminar <strong>@Model.Item.Name</strong>?</p>
+<form method="post">
+    <button type="submit" class="btn btn-danger">Eliminar</button>
+    <a asp-page="./Details" asp-route-id="@Model.Item.Id" class="btn btn-link">Cancelar</a>
+</form>

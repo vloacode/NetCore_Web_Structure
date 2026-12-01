@@ -1,0 +1,35 @@
+@page
+@model IndexModel
+@inject DisplayTime Time
+@{
+    ViewData["Title"] = "Bitácora de seguridad";
+}
+<h1 class="h3 mb-3">@ViewData["Title"]</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4">
+        <select asp-for="Filter.Type" asp-items="Model.TypeOptions" class="form-select" aria-label="Tipo">
+            <option value="">Todos los eventos</option>
+        </select>
+    </div>
+    <div class="col-md-3"><input asp-for="Filter.From" type="date" class="form-control" aria-label="Desde" /></div>
+    <div class="col-md-3"><input asp-for="Filter.To" type="date" class="form-control" aria-label="Hasta" /></div>
+    <div class="col-md-2"><button type="submit" class="btn btn-outline-secondary w-100">Filtrar</button></div>
+</form>
+<div class="table-responsive">
+<table class="table table-sm align-middle">
+    <thead><tr><th>Fecha</th><th>Evento</th><th>Usuario</th><th>IP</th><th>Detalle</th></tr></thead>
+    <tbody>
+    @foreach (var e in Model.Events.Items)
+    {
+        <tr>
+            <td class="text-nowrap">@Time.Format(e.OccurredAt)</td>
+            <td><code>@e.Type</code></td>
+            <td>@e.UserEmail</td>
+            <td>@e.IpAddress</td>
+            <td>@e.Details</td>
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+<partial name="_Pager" model="PagerModel.From(Model.Events, Request.Query)" />

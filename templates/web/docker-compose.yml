@@ -1,0 +1,57 @@
+# Desarrollo local: sitio web + base de datos. Las claves y puertos van en un archivo .env (no se sube al repositorio).
+# DB_PORT permite usar otro puerto si ya tienes el motor instalado en esta máquina.
+services:
+  db:
+#if (sqlserver)
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${SA_PASSWORD}"
+    ports: ["${DB_PORT:-1433}:1433"]
+    volumes: ["dbdata:/var/opt/mssql"]
+#else
+    image: postgres:17
+    environment:
+      POSTGRES_DB: "kitweb_db"
+      POSTGRES_USER: "kitweb_app"
+      POSTGRES_PASSWORD: "${PG_PASSWORD}"
+    ports: ["${DB_PORT:-5432}:5432"]
+    volumes: ["dbdata:/var/lib/postgresql/data"]
+#endif
+
+#if (smtpEmail)
+  # Servidor SMTP de pruebas: atrapa todos los emails. Bandeja web en http://localhost:8025
+  mail:
+    image: axllent/mailpit:latest
+    ports: ["${MAIL_UI_PORT:-8025}:8025", "${MAIL_SMTP_PORT:-1025}:1025"]
+
+#endif
+  web:
+    build: .
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      Cookies__AllowHttp: "true"   # sin certificado en el contenedor: cookies por HTTP (solo Development, standards/09)
+#if (sqlserver)
+      ConnectionStrings__Default: "Server=db;Database=KitWebDb;User Id=sa;Password=${SA_PASSWORD};TrustServerCertificate=True"
+#else
+      ConnectionStrings__Default: "Host=db;Port=5432;Database=kitweb_db;Username=kitweb_app;Password=${PG_PASSWORD}"
+#endif
+#if (security)
+      Seed__AdminPassword: "${ADMIN_PASSWORD}"
+      App__BaseUrl: "http://localhost:8080"
+#endif
+#if (smtpEmail)
+      Smtp__Host: mail
+      Smtp__Port: "1025"
+      Smtp__UseStartTls: "false"
+#endif
+      Database__ApplyMigrationsOnStartup: "true"
+    ports: ["8080:8080"]
+#if (smtpEmail)
+    depends_on: [db, mail]
+#else
+    depends_on: [db]
+#endif
+
+volumes:
+  dbdata:

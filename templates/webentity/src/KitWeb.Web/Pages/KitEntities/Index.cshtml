@@ -1,0 +1,77 @@
+@page
+@model IndexModel
+@*#if (security)*@
+@using KitWeb.Application.Abstractions.Services
+@using KitWeb.Application.Common.Security
+@inject ICurrentUserService CurrentUser
+@*#endif*@
+@{
+    ViewData["Title"] = "KitEntities";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+@*#if (security)*@
+    @if (CurrentUser.HasPermission(Permissions.KitEntities.Write))
+    {
+        <a asp-page="./Create" class="btn btn-primary">Nuevo</a>
+    }
+@*#else*@
+    <a asp-page="./Create" class="btn btn-primary">Nuevo</a>
+@*#endif*@
+</div>
+<form method="get" class="row g-2 mb-3" role="search">
+    <div class="col-md-6"><input asp-for="Filter.Search" class="form-control" placeholder="Buscar" aria-label="Buscar" /></div>
+@*#if (active)*@
+    <div class="col-md-3">
+        <select asp-for="Filter.IsActive" class="form-select" aria-label="Estado">
+            <option value="">Todos</option>
+            <option value="true">Activos</option>
+            <option value="false">Inactivos</option>
+        </select>
+    </div>
+@*#endif*@
+    <div class="col-md-2"><button type="submit" class="btn btn-outline-secondary w-100">Filtrar</button></div>
+</form>
+@if (Model.Items.TotalCount == 0)
+{
+    <p class="text-body-secondary">No hay registros.</p>
+}
+else
+{
+<div class="table-responsive">
+<table class="table table-hover align-middle">
+    <thead>
+        <tr>
+            <th>Nombre</th>
+@*#if (code)*@
+            <th>Código</th>
+@*#endif*@
+@*#if (hasParent)*@
+            <th>KitParent</th>
+@*#endif*@
+@*#if (active)*@
+            <th>Estado</th>
+@*#endif*@
+        </tr>
+    </thead>
+    <tbody>
+    @foreach (var item in Model.Items.Items)
+    {
+        <tr>
+            <td><a asp-page="./Details" asp-route-id="@item.Id">@item.Name</a></td>
+@*#if (code)*@
+            <td>@item.Code</td>
+@*#endif*@
+@*#if (hasParent)*@
+            <td>@item.KitParentName</td>
+@*#endif*@
+@*#if (active)*@
+            <td>@(item.IsActive ? "Activo" : "Inactivo")</td>
+@*#endif*@
+        </tr>
+    }
+    </tbody>
+</table>
+</div>
+}
+<partial name="_Pager" model="PagerModel.From(Model.Items, Request.Query)" />

@@ -1,0 +1,34 @@
+# Changelog del kit
+
+Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). El kit usa versionado semántico:
+- **MAJOR**: cambio incompatible en standards o plantillas (los proyectos deben migrar código).
+- **MINOR**: standards, flujos, roles u opciones nuevas compatibles.
+- **PATCH**: correcciones de texto o de ejemplos.
+
+## [1.0.0] - 2026-11-30
+Primera versión. Kit hermano de [NetCore_API_Structure](https://github.com/vloacode/NetCore_API_Structure) 4.1.0 para **aplicaciones web ASP.NET Core Razor Pages** sin API: las páginas llaman a los services del mismo proceso (`PageModel → Service → UoW → DbContext`). Decisión y alternativas: `design/ADR-0001-kit-razor-pages.md`.
+
+### Añadido
+- **Plantilla `dotnet new kitweb`** (.NET 10) con `--security`, `--database sqlserver|postgresql`, `--key guid|int|long`, `--email log|smtp` y `--framework`:
+  - Base común con el kit de API: Repository + Unit of Work + Specification, `Result<T>`, auditoría, soft delete, concurrencia optimista, `EntityKey`, `AddLocalSettings()`, OpenTelemetry, health checks, Docker y CI.
+  - `KitPageModel` (`ValidateAsync`, `PageWithError`, `RedirectWithMessage`, `LocalUrlOrHome`), `PagerModel` + `_Pager`, `DisplayTime` (UTC → `App:TimeZone`), `_StatusMessage`, `/Error` con trace id y `/Status/{code}`.
+  - CSP estricta (`script-src 'self'`, sin inline ni CDN), Bootstrap 5.3.3 y jQuery 3.7.1 locales con sus licencias, `MapStaticAssets`, antiforgery `__Host-` y llaves de Data Protection en la BD en **todos** los perfiles.
+  - Cultura fija (`Localization:Culture`, `es-PR` por defecto), tildes sin codificar en Razor, mensajes del model binding en español y sin `[Required]` implícito (valida FluentValidation).
+  - Rate limiting por usuario o IP (sin contar archivos estáticos) y estricto en los POST de los formularios de cuenta.
+- **Perfil con seguridad**: Identity local con cookie (`__Host-`, `Secure`, `HttpOnly`, 8 h deslizantes, revalidación del security stamp cada 5 min), `AppSignInManager` (usuarios desactivados), `AuthorizeFolder("/")` con anónimo explícito, `[HasPermission]` en la clase de la página, páginas propias en español:
+  - `Account/`: Login (con lockout y `returnUrl` local), 2FA y códigos de recuperación, Logout por POST, Register, confirmación y reenvío, recuperación de contraseña, cambio de email, AccessDenied.
+  - `Account/Manage/`: perfil, email, contraseña, cerrar las demás sesiones, activar/desactivar 2FA (clave + enlace `otpauth://`), códigos de recuperación.
+  - `Admin/`: usuarios (filtros, alta con email para definir contraseña, roles, bloquear, desactivar, enviar reset, cerrar sesiones), roles y permisos, bitácora de seguridad.
+  - Enlaces de email con `App:BaseUrl` (nunca con el Host del request).
+- **Plantilla `dotnet new kitweb-entity`**: `Features/{Entities}/` (entidad + configuración, contratos y validadores, service + specs, `GetOptionsAsync` para combos) y `Pages/{Entities}/` (Index con búsqueda y paginación, Details, Create, Edit con `RowVersion` oculta, Delete con confirmación), con permisos por página, `--code`, `--active` y `--parent` (lista desplegable del padre).
+- **Tests generados**: `WebFactory` (Testcontainers, Respawn, cliente HTTPS sin redirecciones, `CapturingEmailSender`), `HtmlClient` (formularios reales con su token antiforgery vía AngleSharp), `HealthTests`, `ArchitectureTests` (páginas sin `DbContext`, sin autorización en handlers, permiso en cada página), `AccountTests`, `AdminTests`, `SecurityAuditTests` y `{Entities}PagesTests` por entidad.
+- **Standards** reescritos para Razor Pages: `04-razor-pages-conventions`, `05-authentication`, `06-authorization-permissions`, `08-error-codes`, `09-security-baseline` (OWASP Top 10, CSP, antiforgery, cookies), `12-testing`, `15-ui-conventions`; el resto adaptado.
+- **Flujo `razor-page`** (reemplaza a `api-endpoint`) y flujos, roles, context packs, catálogo de sugerencias (`htmx`, `qr-2fa`, `charts`, `companion-api`, `web-analytics`…) y plantillas de `docs/` adaptados.
+- **Asistente `dnx NetCoreWebKit`** (`tools/NetCoreWebKit`): mismas capacidades que el del kit de API (Docker, servidor, bases existentes sin borrar datos, destinos de secretos) para el sitio web.
+- `scripts/verify/verify-template.py`: matriz perfil × motor × llave con 4 entidades, migración, format, Release, `--run-tests` y pruebas de humo HTTP.
+- `Cookies:AllowHttp` (solo Development) para probar con `docker compose` por HTTP sin certificado; fuera de Development el sitio no arranca.
+- El asistente fija el ancho de la consola cuando la salida está redirigida (CI, logs, IA), para no recortar los mensajes.
+- Licencia **AGPL-3.0**.
+
+### Quitado respecto al kit de API
+OpenAPI, Scalar/Swagger UI, CORS, API key, JWT y refresh tokens, ProblemDetails, analítica de producto (`--analytics`) y la verificación con Nginx real (el standard `13a` se mantiene).

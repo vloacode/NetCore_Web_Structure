@@ -1,0 +1,37 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Mi perfil";
+}
+<div class="row">
+    <div class="col-md-3"><partial name="_ManageNav" /></div>
+    <div class="col-md-9">
+        <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+        <form method="post" class="mb-4">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+            <p class="text-body-secondary">@Model.Email</p>
+    <div class="mb-3">
+        <label asp-for="Input.FirstName" class="form-label">Nombre</label>
+        <input asp-for="Input.FirstName" class="form-control" autocomplete="given-name" />
+        <span asp-validation-for="Input.FirstName"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.LastName" class="form-label">Apellido</label>
+        <input asp-for="Input.LastName" class="form-control" autocomplete="family-name" />
+        <span asp-validation-for="Input.LastName"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.PhoneNumber" class="form-label">Teléfono</label>
+        <input asp-for="Input.PhoneNumber" type="tel" class="form-control" autocomplete="tel" />
+        <span asp-validation-for="Input.PhoneNumber"></span>
+    </div>
+            <button type="submit" class="btn btn-primary">Guardar</button>
+        </form>
+        <hr />
+        <h2 class="h5">Sesiones</h2>
+        <p>Cierra la sesión en todos los demás equipos y navegadores. Esta sesión sigue abierta.</p>
+        <form method="post" asp-page-handler="SignOutOthers">
+            <button type="submit" class="btn btn-outline-danger" data-confirm="¿Cerrar la sesión en los demás equipos?">Cerrar las demás sesiones</button>
+        </form>
+    </div>
+</div>

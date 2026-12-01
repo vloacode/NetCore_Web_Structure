@@ -1,0 +1,24 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Roles y permisos";
+}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="h3 mb-0">@ViewData["Title"]</h1>
+    <a asp-page="./Create" class="btn btn-primary">Nuevo rol</a>
+</div>
+<table class="table table-hover align-middle">
+    <thead><tr><th>Rol</th><th>Descripción</th><th>Usuarios</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var role in Model.Roles)
+    {
+        <tr>
+            <td>@role.Name @if (role.IsSystem) { <span class="badge text-bg-light">sistema</span> }</td>
+            <td>@role.Description</td>
+            <td>@role.UserCount</td>
+            <td class="text-end"><a asp-page="./Edit" asp-route-id="@role.Id">Editar</a></td>
+        </tr>
+    }
+    </tbody>
+</table>
+<p class="text-body-secondary small">El rol Admin pasa todas las validaciones de permisos.</p>

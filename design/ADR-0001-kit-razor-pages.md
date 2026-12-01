@@ -1,6 +1,6 @@
 # ADR-0001: Kit para Razor Pages derivado de NetCore_API_Structure
 
-**Estado:** Propuesto
+**Estado:** Aceptado (implementado en el kit 1.0.0)
 **Fecha:** 2026-11-30
 **Decide:** @vloacode
 
@@ -45,7 +45,7 @@ PageModel → Service (Result<T>) → IUnitOfWork / IRepository → AppDbContext
 **A favor:** todo lo de una entidad en una carpeta.
 **En contra:** se aparta de la convención de Razor Pages (`Pages/`), confunde al scaffolding y a las IAs, y `_ViewImports`/`_Layout` quedan en rutas poco comunes.
 
-**Elegida: A**, con la UI en `Pages/{Entities}/` y la lógica en `Features/{Entities}/`. `kit-entity` genera ambas.
+**Elegida: A**, con la UI en `Pages/{Entities}/` y la lógica en `Features/{Entities}/`. `kitweb-entity` genera ambas.
 
 ## Qué se reutiliza, qué cambia y qué sale
 
@@ -53,7 +53,7 @@ PageModel → Service (Result<T>) → IUnitOfWork / IRepository → AppDbContext
 - `Domain/Common` (BaseEntity, IAuditable, ISoftDelete, `EntityKey`).
 - `Infrastructure/Persistence`: AppDbContext, UnitOfWork, Repository, SpecificationEvaluator, interceptor de auditoría, `UtcDateTimeConverter`, `SqlDialect`, configuraciones EF.
 - `Application/Common`: `Result`/`Error`, `PagedResult`, `Specification`, `PredicateBuilder`.
-- Services y validadores FluentValidation de `kit-entity`.
+- Services y validadores FluentValidation de `kit-entity` (en el kit web, `kitweb-entity`).
 - OpenTelemetry, health checks, email (log/SMTP + Mailpit), `AddLocalSettings()`, `Directory.*.props`, Docker.
 - Toda la parte de IA: `AGENTS.md`, `CLAUDE.md`, `ai/` (fases, flujos, roles, context packs), `docs/`, adaptadores y `scripts/check-kit.py` / `sync-adapters.py`.
 - Del asistente: prerequisitos, Docker/BD, prueba de conexión, inspección de tablas existentes, secretos, migración inicial.
@@ -101,3 +101,9 @@ Las dos plantillas pueden estar instaladas a la vez sin chocar.
 5. Standards nuevos o reescritos: `01`, `04`, `05`, `06`, `09`, `12`, `15`.
 6. Asistente `dnx NetCoreWebKit` y scripts de verificación (matriz seguridad × BD × llave).
 7. CI del kit, release y publicación en NuGet.
+
+## Notas de la implementación (1.0.0)
+- Sin seguridad, las llaves de Data Protection también se guardan en la BD (antiforgery y TempData las usan).
+- Sin el paquete Identity UI: las páginas de cuenta son propias (texto en español, CSP, `KitPageModel`).
+- Se quitó la analítica de producto del kit de API: queda como sugerencia `web-analytics` del catálogo.
+- El QR de 2FA no viene incluido (clave + enlace `otpauth://`); sugerencia `qr-2fa`.

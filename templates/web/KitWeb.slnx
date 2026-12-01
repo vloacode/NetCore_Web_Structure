@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/KitWeb.Web/KitWeb.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/KitWeb.IntegrationTests/KitWeb.IntegrationTests.csproj" />
+  </Folder>
+</Solution>

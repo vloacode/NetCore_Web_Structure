@@ -1,0 +1,26 @@
+@page
+@model EmailModel
+@{
+    ViewData["Title"] = "Cambiar email";
+}
+<div class="row">
+    <div class="col-md-3"><partial name="_ManageNav" /></div>
+    <div class="col-md-9">
+        <h1 class="h3 mb-3">@ViewData["Title"]</h1>
+        <p>Email actual: <strong>@Model.CurrentEmail</strong></p>
+        <form method="post">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+    <div class="mb-3">
+        <label asp-for="Input.NewEmail" class="form-label">Nuevo email</label>
+        <input asp-for="Input.NewEmail" type="email" class="form-control" autocomplete="email" />
+        <span asp-validation-for="Input.NewEmail"></span>
+    </div>
+    <div class="mb-3">
+        <label asp-for="Input.CurrentPassword" class="form-label">Contraseña actual</label>
+        <input asp-for="Input.CurrentPassword" type="password" class="form-control" autocomplete="current-password" />
+        <span asp-validation-for="Input.CurrentPassword"></span>
+    </div>
+            <button type="submit" class="btn btn-primary">Enviar enlace de confirmación</button>
+        </form>
+    </div>
+</div>

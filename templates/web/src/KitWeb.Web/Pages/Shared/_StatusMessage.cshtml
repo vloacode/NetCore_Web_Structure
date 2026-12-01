@@ -1,0 +1,11 @@
+@* Mensaje de éxito del patrón PRG: KitPageModel.RedirectWithMessage lo deja en TempData y se muestra una sola vez. *@
+@{
+    var message = TempData[KitPageModel.StatusMessageKey] as string;
+}
+@if (!string.IsNullOrEmpty(message))
+{
+    <div class="alert alert-success alert-dismissible fade show" role="status">
+        @message
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Cerrar"></button>
+    </div>
+}

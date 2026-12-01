@@ -1,0 +1,41 @@
+@page "{id}"
+@model DetailsModel
+@inject DisplayTime Time
+@*#if (security)*@
+@using KitWeb.Application.Abstractions.Services
+@using KitWeb.Application.Common.Security
+@inject ICurrentUserService CurrentUser
+@*#endif*@
+@{
+    ViewData["Title"] = Model.Item.Name;
+}
+<h1 class="h3 mb-3">@Model.Item.Name</h1>
+<dl class="row">
+@*#if (code)*@
+    <dt class="col-sm-3">Código</dt><dd class="col-sm-9">@Model.Item.Code</dd>
+@*#endif*@
+@*#if (hasParent)*@
+    <dt class="col-sm-3">KitParent</dt><dd class="col-sm-9">@Model.Item.KitParentName</dd>
+@*#endif*@
+@*#if (active)*@
+    <dt class="col-sm-3">Estado</dt><dd class="col-sm-9">@(Model.Item.IsActive ? "Activo" : "Inactivo")</dd>
+@*#endif*@
+    <dt class="col-sm-3">Creado</dt><dd class="col-sm-9">@Time.Format(Model.Item.CreatedAt)</dd>
+    <dt class="col-sm-3">Modificado</dt><dd class="col-sm-9">@Time.Format(Model.Item.UpdatedAt)</dd>
+</dl>
+<div class="d-flex gap-2">
+@*#if (security)*@
+    @if (CurrentUser.HasPermission(Permissions.KitEntities.Write))
+    {
+        <a asp-page="./Edit" asp-route-id="@Model.Item.Id" class="btn btn-primary">Editar</a>
+    }
+    @if (CurrentUser.HasPermission(Permissions.KitEntities.Delete))
+    {
+        <a asp-page="./Delete" asp-route-id="@Model.Item.Id" class="btn btn-outline-danger">Eliminar</a>
+    }
+@*#else*@
+    <a asp-page="./Edit" asp-route-id="@Model.Item.Id" class="btn btn-primary">Editar</a>
+    <a asp-page="./Delete" asp-route-id="@Model.Item.Id" class="btn btn-outline-danger">Eliminar</a>
+@*#endif*@
+    <a asp-page="./Index" class="btn btn-link">Volver a la lista</a>
+</div>
