@@ -142,7 +142,7 @@ public static partial class ProjectGenerator
             "",
             "## Base de datos y configuración",
             "- Cadena de conexión: `ConnectionStrings:Default`, en user-secrets, variables de entorno (`ConnectionStrings__Default`) o `appsettings.Development.local.json` (no se sube a git).",
-            "- Base local con Docker: `docker compose up -d db` (claves y puerto en `.env`).",
+            "- Base local con Docker: `docker compose up -d db` (claves y puerto en `.env`; si no existe, copia `.env.example`).",
             $"- Migraciones: `dotnet ef migrations add <Nombre> -p {web} -o Infrastructure/Persistence/Migrations` y `dotnet ef database update -p {web}`.",
             "",
             "## Comandos",

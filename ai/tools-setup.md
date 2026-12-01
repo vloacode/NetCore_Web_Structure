@@ -9,9 +9,15 @@ El kit funciona con cualquier IA que lea `AGENTS.md`. Para que cada herramienta 
 | **Claude Code** | `CLAUDE.md` → `AGENTS.md` | `.claude/skills/` (`/project-init`…) | `.claude/agents/` | `.mcp.json` | Ninguna (hooks en `.claude/settings.json`) |
 | **opencode** | `AGENTS.md` | `.opencode/commands/` (`/project-init`…) + skills de `.agents/skills/` y `.claude/skills/` | `.opencode/agents/` | `opencode.json` | Ninguna |
 | **Hermes Agent** | `AGENTS.md` | `.agents/skills/` (cada skill es un `/comando`) | Usa los roles de `ai/roles/` según el flujo | `~/.hermes/config.yaml` (abajo) | Una vez por proyecto: `hermes skills trust` |
+| **Codex** (CLI, IDE, app) | `AGENTS.md` | `.agents/skills/`: se invocan con `$project-init` o desde `/skills` | `ai/roles/` | `~/.codex/config.toml` | Ninguna |
+| **GitHub Copilot** (CLI, agent mode de VS Code y Visual Studio) | `.github/copilot-instructions.md` → `AGENTS.md` | `.claude/skills/` y `.agents/skills/` (`/project-init`…) | `ai/roles/` | `.vscode/mcp.json` | Modo **Agent** en el chat |
+| **Grok Build** (xAI) | `AGENTS.md` y `CLAUDE.md` | `.claude/skills/` (`/project-init`…) | `.claude/agents/` | `.mcp.json` | Ninguna |
 | **Cursor** | `.cursor/rules/kit.mdc` → `AGENTS.md` | Pedirlos por nombre ("sigue ai/workflows/new-entity.md") | `ai/roles/` | `.cursor/mcp.json` | Ninguna |
-| **GitHub Copilot** | `.github/copilot-instructions.md` → `AGENTS.md` | Pedirlos por nombre | `ai/roles/` | `.vscode/mcp.json` | Ninguna |
-| **Codex / otras** | `AGENTS.md` | `.agents/skills/` si la herramienta usa el estándar agentskills.io; si no, pedirlos por nombre | `ai/roles/` | Según la herramienta | — |
+| **Otras** | `AGENTS.md` | `.agents/skills/` si usa el estándar agentskills.io; si no: "lee AGENTS.md y ejecuta ai/workflows/project-init.md" | `ai/roles/` | Según la herramienta | — |
+
+**Siempre en un repositorio git.** Codex, opencode y Hermes buscan las skills del proyecto subiendo hasta la raíz de git, y Hermes solo las carga en un repo confiable. Si descargaste el kit como ZIP, ejecuta `git init` en la carpeta antes de abrir la herramienta.
+
+**Una skill, varios nombres.** Las mismas skills están en `.claude/skills/` (Claude Code, Copilot, Grok, opencode) y en `.agents/skills/` (Codex, Hermes, Copilot, opencode). Si una herramienta lee las dos carpetas y muestra `project-init` dos veces, cualquiera de las dos hace lo mismo.
 
 > **No crear `.hermes.md`** en el proyecto: Hermes lo prioriza sobre `AGENTS.md` y dejaría de leer las instrucciones del kit.
 

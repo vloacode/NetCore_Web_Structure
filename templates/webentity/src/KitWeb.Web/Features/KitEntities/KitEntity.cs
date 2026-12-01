@@ -17,7 +17,7 @@ namespace KitWeb.Features.KitEntities;
 //   Application/Common/Security/Permissions.cs  ->  public static class KitEntities { public const string Read = "kitentities.read"; public const string Write = "kitentities.write"; public const string Delete = "kitentities.delete"; }
 #endif
 //   Pages/Shared/_Layout.cshtml  ->  <li class="nav-item"><a class="nav-link" asp-page="/KitEntities/Index">KitEntities</a></li>
-//   Después: dotnet format, dotnet build y dotnet ef migrations add AddKitEntity.
+//   Después: dotnet format, dotnet build y dotnet ef migrations add AddKitEntity -p src/KitWeb.Web -o Infrastructure/Persistence/Migrations
 
 public class KitEntity : BaseEntity
 {

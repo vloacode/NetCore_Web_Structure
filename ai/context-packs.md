@@ -22,7 +22,7 @@ El código se consulta abriendo el archivo de `templates/` que enlaza el standar
 | Incidente en producción | `ai/workflows/incident-response.md` | observability-engineer + devops-engineer | `docs/runbooks/`, `standards/10-observability.md`, `standards/13-deployment.md` |
 | Registrar decisión | `ai/workflows/record-decision.md` | solution-architect | `docs/decisions/ADR-0000-template.md`, ADRs relacionados |
 | Sincronizar documentación | `ai/workflows/docs-sync.md` | technical-writer | `docs/03-requirements-index.md`, `docs/modules/`, `docs/07-permissions-matrix.md` [SEC], `docs/ai/PROJECT_STATUS.md` |
-| Actualizar el kit | `ai/workflows/upgrade-kit.md` | devops-engineer | `KIT_VERSION`, `CHANGELOG.md` del kit nuevo y del proyecto |
+| Actualizar el kit | `ai/workflows/upgrade-kit.md` | devops-engineer | `KIT_VERSION` del proyecto y del kit nuevo, `CHANGELOG.md` del kit nuevo |
 | Cambios en autenticación [SEC] | `ai/workflows/new-feature.md` | backend-developer + security-reviewer | `standards/05-authentication.md`, `standards/06-authorization-permissions.md` |
 | Diseño de la interfaz (layout, estilos, JS) | — | backend-developer | `standards/15-ui-conventions.md`, `standards/09-security-baseline.md` (CSP) |
 | Despliegue / CI / Docker (fase 5) | — | devops-engineer | `standards/13-deployment.md`, `standards/13a-reverse-proxy-nginx.md` (si `Deployment = nginx`), `docs/04-non-functional-requirements.md` |

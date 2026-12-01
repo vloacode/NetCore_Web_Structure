@@ -5,7 +5,7 @@ description: "Guía la respuesta a un incidente en producción: clasificar, miti
 
 # incident-response
 
-Flujo **incident-response** del kit NetCore_Web_Structure (APIs ASP.NET Core).
+Flujo **incident-response** del kit NetCore_Web_Structure (aplicaciones web ASP.NET Core Razor Pages).
 
 1. Si aún no lo leíste en esta sesión, lee `AGENTS.md` (en la raíz del proyecto) y el Perfil del proyecto en `docs/00-MASTER_CONTEXT.md`.
 2. Lee **completo** `ai/workflows/incident-response.md` y síguelo paso a paso, incluidos sus puntos de control con el usuario.

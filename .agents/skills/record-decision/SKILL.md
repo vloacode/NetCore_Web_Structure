@@ -5,7 +5,7 @@ description: "Registra una decisión de arquitectura (ADR): cuando algo se apart
 
 # record-decision
 
-Flujo **record-decision** del kit NetCore_Web_Structure (APIs ASP.NET Core).
+Flujo **record-decision** del kit NetCore_Web_Structure (aplicaciones web ASP.NET Core Razor Pages).
 
 1. Si aún no lo leíste en esta sesión, lee `AGENTS.md` (en la raíz del proyecto) y el Perfil del proyecto en `docs/00-MASTER_CONTEXT.md`.
 2. Lee **completo** `ai/workflows/record-decision.md` y síguelo paso a paso, incluidos sus puntos de control con el usuario.

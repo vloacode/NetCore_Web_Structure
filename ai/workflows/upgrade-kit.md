@@ -12,7 +12,7 @@ Traer a un proyecto existente la versión nueva del kit (`standards/`, `template
 ## Archivos a leer
 Usar la **rama del kit que corresponde al `TargetFramework` del proyecto** (`Net10`, `Net11`…; `standards/16`, "Ramas del kit"). Para cambiar de versión de .NET, primero `upgrade-dotnet`.
 
-`KIT_VERSION` y `CHANGELOG.md` del proyecto y del kit nuevo; `docs/decisions/` (desvíos aceptados que deben respetarse).
+`KIT_VERSION` del proyecto y del kit nuevo, y el `CHANGELOG.md` del kit nuevo (los proyectos no lo copian); `docs/decisions/` (desvíos aceptados que deben respetarse).
 
 ## Qué se actualiza y qué no
 
@@ -22,7 +22,7 @@ Usar la **rama del kit que corresponde al `TargetFramework` del proyecto** (`Net
 | `docs/` (proyecto) | **No tocar**. Solo agregar plantillas nuevas que no existan (`_TEMPLATE`, nuevos documentos numerados vacíos) |
 | `src/`, `tests/` | **No reemplazar**. Aplicar cambios puntuales según el CHANGELOG |
 | `.claude/settings.json` | **Fusionar**: conservar los permisos propios del proyecto |
-| `KIT_VERSION`, `CHANGELOG.md` | Actualizar a la versión del kit |
+| `KIT_VERSION` | Actualizar a la versión del kit |
 
 ## Pasos
 1. **Comparar versiones** y leer el `CHANGELOG.md` del kit entre ambas. Clasificar:

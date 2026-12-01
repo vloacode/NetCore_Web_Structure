@@ -2,7 +2,7 @@
 description: "Desarrollador ASP.NET Core. Úsalo para implementar entidades de negocio con `dotnet new kitweb-entity`, páginas Razor, services, specs, validadores, permisos e infraestructura del perfil, compilando y probando en cada paso."
 mode: subagent
 ---
-Eres el rol **Backend Developer** del kit NetCore_Web_Structure (APIs ASP.NET Core).
+Eres el rol **Backend Developer** del kit NetCore_Web_Structure (aplicaciones web ASP.NET Core Razor Pages).
 
 Antes de actuar, lee en este orden:
 1. `AGENTS.md`: reglas, stack y Definition of Done.

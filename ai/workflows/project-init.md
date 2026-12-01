@@ -11,7 +11,7 @@ Llevar un repositorio recién creado desde el kit hasta una **aplicación web .N
 Orquesta la sesión principal. Delega en **solution-architect** (perfil, sugerencias, ADR), **product-analyst** (negocio y docs), **backend-developer** (código) y **qa-engineer** (tests).
 
 ## Archivos a leer
-Pasos 1–6 (fase 0): `AGENTS.md`, `ai/implementation-phases.md`, `ai/suggestions-catalog.md` y las plantillas de `docs/`. Paso 7 (fase 1): `standards/01-solution-architecture.md`. No leer otros standards en esta sesión.
+Pasos 1–6 (fase 0): `AGENTS.md`, `ai/implementation-phases.md`, `ai/suggestions-catalog.md` (en el paso 4) y cada plantilla de `docs/` **solo al llenarla** (con un modelo local de 32K, no cargarlas todas a la vez). Paso 7 (fase 1): `standards/01-solution-architecture.md`. No leer otros standards en esta sesión.
 
 ---
 
@@ -75,10 +75,11 @@ Escribir en `docs/ai/PROJECT_STATUS.md` el plan concreto (`ai/implementation-pha
 
 ## Paso 7 — Fase 1: esqueleto (punto de control 2)
 Delegar en **backend-developer**:
-1. Generar con el asistente sin preguntas, en la raíz del repositorio (prueba la conexión, guarda secretos, compila y crea la migración):
+1. Generar con el asistente sin preguntas, en la raíz del repositorio (prueba la conexión, guarda secretos, compila y crea la migración). Desde el clon del kit (existe `tools/NetCoreWebKit/`) se usa esa copia, que es la misma versión que el resto del repositorio; `dnx NetCoreWebKit --` funciona igual si el asistente está publicado en NuGet:
    ```bash
-   dnx NetCoreWebKit -- --name {Project} --output . --security|--public --database <postgresql|sqlserver> --key <guid|int|long> --email <smtp|log> --db-location <docker|local|server|later> --secrets user-secrets --yes
+   dotnet run --project tools/NetCoreWebKit -- --name {Project} --output . --security|--public --database <postgresql|sqlserver> --key <guid|int|long> --email <smtp|log> --db-location <docker|local|server|later> --secrets user-secrets --yes
    ```
+   El resumen final muestra **una sola vez** la contraseña del admin: pásasela al usuario tal cual y recuérdale guardarla.
    Con `local`/`server`, la conexión va en la variable `KIT_DB_CONNECTION` (pedirla al usuario; nunca escribirla en archivos). Si el usuario prefiere no usar el asistente, generar a mano:
    ```bash
    dotnet new install ./templates/web
@@ -86,7 +87,10 @@ Delegar en **backend-developer**:
    dotnet new kitweb -n {Project} -o . --force --security <true|false> --database <sqlserver|postgresql> --key <guid|int|long> --email <log|smtp> --framework <TargetFramework>
    ```
    `--force` solo reemplaza el `.gitignore` del kit por el del proyecto (que ya ignora `bin/`, `obj/`, secretos y `.env`).
-2. Verificar que se crearon `{Project}.slnx`, `src/{Project}.Web/`, `tests/{Project}.IntegrationTests/` y `.github/workflows/ci.yml`, y que `docs/`, `ai/`, `standards/` y `AGENTS.md` siguen en su lugar. Borrar `.github/workflows/kit-checks.yml` (es la CI del kit, no la del proyecto).
+2. Verificar que se crearon `{Project}.slnx`, `src/{Project}.Web/`, `tests/{Project}.IntegrationTests/` y `.github/workflows/ci.yml`, y que `docs/`, `ai/`, `standards/` y `AGENTS.md` siguen en su lugar.
+   **Quitar lo que es solo del kit** (el proyecto queda igual que uno creado con el asistente; con `git rm -r` si el repo ya tiene commits):
+   `tools/`, `templates/`, `design/`, `scripts/verify/`, `MAINTAINING.md`, `CHANGELOG.md` y los workflows del kit `.github/workflows/kit-checks.yml`, `publish-tool.yml` y `github-release.yml` (el último publicaría el asistente del kit en NuGet desde tu repo). Las plantillas ya quedaron instaladas en `dotnet new`; para actualizarlas se usa `upgrade-kit`.
+   Reemplazar `README.md` (es el del kit) por uno del proyecto: qué es, cómo correrlo (`dotnet run`, `docker compose` con `.env.example`), admin inicial y cómo trabajar con IA.
 3. User-secrets (password del admin, `Smtp:Password` según el perfil) y, en `appsettings.json`, `App:AppName`, `App:TimeZone`, `Localization:Culture` y, con seguridad, `App:BaseUrl`.
 4. `dotnet format {Project}.slnx` (ordena los `using` según el nombre real del proyecto) y `dotnet build` (restaura paquetes; sin esto `dotnet ef` falla con "Assets file not found").
 5. `dotnet ef migrations add InitialCreate -p src/{Project}.Web -o Infrastructure/Persistence/Migrations`.

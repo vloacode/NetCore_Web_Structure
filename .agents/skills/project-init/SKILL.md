@@ -5,7 +5,7 @@ description: "Inicializa un proyecto nuevo de aplicación web .NET (Razor Pages)
 
 # project-init
 
-Flujo **project-init** del kit NetCore_Web_Structure (APIs ASP.NET Core).
+Flujo **project-init** del kit NetCore_Web_Structure (aplicaciones web ASP.NET Core Razor Pages).
 
 1. Si aún no lo leíste en esta sesión, lee `AGENTS.md` (en la raíz del proyecto) y el Perfil del proyecto en `docs/00-MASTER_CONTEXT.md`.
 2. Lee **completo** `ai/workflows/project-init.md` y síguelo paso a paso, incluidos sus puntos de control con el usuario.

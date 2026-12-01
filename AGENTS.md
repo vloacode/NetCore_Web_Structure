@@ -90,7 +90,7 @@ dotnet user-secrets set "<Clave>" "<Valor>" --project src/{Project}.Web
 
 ## 9. Verificación
 - `python scripts/check-kit.py` comprueba enlaces, que cada flujo y cada rol tengan su adaptador, y el tamaño de los archivos.
-- Si estás trabajando en el **repositorio del kit** (existe `templates/`), no en un proyecto: sigue `MAINTAINING.md` (ramas, verificación de plantillas y del asistente, publicación).
+- **¿Kit o proyecto?** Un clon recién creado del kit es idéntico al repositorio del kit: decide por lo que pide el usuario. Si pide crear o inicializar una aplicación (o `docs/00-MASTER_CONTEXT.md` tiene `{{...}}` y no pidió cambiar el kit), es un proyecto: `project-init`. Si pide cambiar las plantillas, los standards o el asistente del kit, sigue `MAINTAINING.md`. Después de `project-init` ya no quedan `tools/` ni `MAINTAINING.md`.
 - Claude Code aplica además hooks automáticos (`.claude/settings.json`). Con otras IAs, cumplir lo mismo a mano: nada de secretos en `appsettings*.json`, no editar `standards/` ni `ai/` en un proyecto y no terminar sin `dotnet build`.
 
 ## 10. Para modelos con contexto limitado (IA local)

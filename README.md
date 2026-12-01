@@ -74,12 +74,19 @@ En los tres modos la IA sugiere de forma proactiva capacidades adicionales con r
 1. En GitHub, pulsa **Use this template** → **Create a new repository** (o copia el contenido de este repositorio).
 2. Abre el repositorio nuevo con tu IA.
 3. Pídele que inicialice el proyecto:
-   - Claude Code: `/project-init`
-   - Otras IAs: "Lee AGENTS.md y ejecuta ai/workflows/project-init.md".
-4. Responde la elección de modo y la entrevista, revisa los documentos que genera y aprueba la creación del código.
-5. La IA genera la solución con `dotnet new kitweb` y luego avanza **por fases** (una entidad o una capacidad por sesión), dejando el estado en `docs/ai/PROJECT_STATUS.md`.
+   - Claude Code, GitHub Copilot (agent mode o CLI), Grok Build, opencode y Hermes Agent: `/project-init`
+   - Codex: `$project-init` (o elegirla en `/skills`)
+   - Cualquier otra IA: "Lee AGENTS.md y ejecuta ai/workflows/project-init.md".
 
-Sin IA también se puede usar directamente:
+   Con modelos locales (opencode, Hermes con Ollama, LM Studio, llama.cpp…) usa un contexto de 32K o más con tool calling; la configuración de cada herramienta está en `ai/tools-setup.md`. Si descargaste el ZIP en vez de clonar, ejecuta `git init` primero: las herramientas buscan las skills desde la raíz de git.
+4. Responde la elección de modo y la entrevista, revisa los documentos que genera y aprueba la creación del código.
+5. La IA genera la solución con el asistente del kit, quita los archivos que solo sirven para mantener el kit y luego avanza **por fases** (una entidad o una capacidad por sesión), dejando el estado en `docs/ai/PROJECT_STATUS.md`.
+
+Sin IA también se puede usar directamente. Lo más simple es el asistente desde el clon (hace todos los pasos de abajo):
+```bash
+dotnet run --project tools/NetCoreWebKit
+```
+O a mano, con las plantillas:
 ```bash
 dotnet new install ./templates/web
 dotnet new install ./templates/webentity
@@ -87,6 +94,12 @@ dotnet new kitweb -n MiWeb --security true --database postgresql
 cd MiWeb
 dotnet new kitweb-entity -n Customer --app MiWeb --security true --database postgresql
 ```
+Luego:
+1. **Registrar la entidad**: copiar las líneas del comentario `REGISTRO` al inicio de `src/MiWeb.Web/Features/Customers/Customer.cs` (DbSet, permisos y enlace del menú) y borrar el comentario. Hasta hacerlo, el proyecto no compila.
+2. **Migración** (la primera crea también las tablas de usuarios): `dotnet ef migrations add InitialCreate -p src/MiWeb.Web -o Infrastructure/Persistence/Migrations`.
+3. **Correr con Docker** (base, emails de prueba y sitio): `cp .env.example .env`, poner claves propias en `.env` y `docker compose up --build` → `http://localhost:8080`. El admin es `Seed:AdminEmail` de `appsettings.json` con la contraseña `ADMIN_PASSWORD` del `.env`.
+   - **Sin Docker para el sitio**: guardar la conexión y la contraseña del admin con `dotnet user-secrets set "ConnectionStrings:Default" "<cadena>" -p src/MiWeb.Web` y `dotnet user-secrets set "Seed:AdminPassword" "<clave>" -p src/MiWeb.Web`, luego `dotnet ef database update -p src/MiWeb.Web` y `dotnet run --project src/MiWeb.Web` → `https://localhost:7200`.
+4. **Tests**: `dotnet test` (necesita Docker: levanta la base real con Testcontainers).
 
 ## Cómo seguir trabajando
 - Nueva entidad: `/new-entity` (o "sigue ai/workflows/new-entity.md"), que usa `dotnet new kitweb-entity`.

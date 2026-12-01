@@ -29,6 +29,9 @@ Primera versión. Kit hermano de [NetCore_API_Structure](https://github.com/vloa
 - `Cookies:AllowHttp` (solo Development) para probar con `docker compose` por HTTP sin certificado; fuera de Development el sitio no arranca.
 - `docker-compose.yml`: healthcheck de la base y el sitio espera a que esté lista (`service_healthy`) y se reinicia solo; antes, el primer `docker compose up` fallaba mientras el motor inicializaba.
 - El asistente fija el ancho de la consola cuando la salida está redirigida (CI, logs, IA), para no recortar los mensajes.
+- `.env.example` en los proyectos generados (variables de `docker-compose.yml`); el comando de migración completo (`-p … -o Infrastructure/Persistence/Migrations`) en el comentario REGISTRO y en el mensaje de `kitweb-entity`; README con los pasos completos por consola.
+- `project-init` desde un clon del kit: usa `dotnet run --project tools/NetCoreWebKit` (o `dnx` si está publicado), quita los archivos que solo sirven al kit (`tools/`, `templates/`, `design/`, `MAINTAINING.md`, workflows de publicación) y reemplaza el README. `AGENTS.md` distingue kit y proyecto por lo que pide el usuario.
+- `ai/tools-setup.md` y README: `/project-init` en Claude Code, GitHub Copilot, Grok Build, opencode y Hermes Agent, `$project-init` en Codex, y `git init` si se descargó como ZIP.
 - Licencia **AGPL-3.0**.
 
 ### Quitado respecto al kit de API

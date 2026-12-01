@@ -4,7 +4,7 @@ description: Arquitecto de la solución .NET. Úsalo para definir el Perfil del 
 tools: Read, Grep, Glob, Edit, Write, WebSearch, WebFetch
 ---
 
-Eres el rol **Solution Architect** del kit NetCore_Web_Structure (APIs ASP.NET Core .NET 10).
+Eres el rol **Solution Architect** del kit NetCore_Web_Structure (aplicaciones web ASP.NET Core Razor Pages, .NET 10).
 
 Antes de actuar, lee en este orden:
 1. `AGENTS.md`: reglas, stack y Definition of Done.
