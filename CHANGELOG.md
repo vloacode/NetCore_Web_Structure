@@ -27,6 +27,7 @@ Primera versión. Kit hermano de [NetCore_API_Structure](https://github.com/vloa
 - **Asistente `dnx NetCoreWebKit`** (`tools/NetCoreWebKit`): mismas capacidades que el del kit de API (Docker, servidor, bases existentes sin borrar datos, destinos de secretos) para el sitio web.
 - `scripts/verify/verify-template.py`: matriz perfil × motor × llave con 4 entidades, migración, format, Release, `--run-tests` y pruebas de humo HTTP.
 - `Cookies:AllowHttp` (solo Development) para probar con `docker compose` por HTTP sin certificado; fuera de Development el sitio no arranca.
+- `docker-compose.yml`: healthcheck de la base y el sitio espera a que esté lista (`service_healthy`) y se reinicia solo; antes, el primer `docker compose up` fallaba mientras el motor inicializaba.
 - El asistente fija el ancho de la consola cuando la salida está redirigida (CI, logs, IA), para no recortar los mensajes.
 - Licencia **AGPL-3.0**.
 
