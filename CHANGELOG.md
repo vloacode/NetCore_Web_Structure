@@ -5,6 +5,10 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - **MINOR**: standards, flujos, roles u opciones nuevas compatibles.
 - **PATCH**: correcciones de texto o de ejemplos.
 
+## [1.0.1] - 2026-12-10
+### Corregido
+- Paquetes de Microsoft a 10.0.16: la 10.0.15 de `Microsoft.AspNetCore.Identity.EntityFrameworkCore` tiene una vulnerabilidad publicada (GHSA-47j5-f64q-w7xc) y, con los warnings como errores, los proyectos nuevos con seguridad no compilaban.
+
 ## [1.0.0] - 2026-11-30
 Primera versión. Kit hermano de [NetCore_API_Structure](https://github.com/vloacode/NetCore_API_Structure) 4.1.0 para **aplicaciones web ASP.NET Core Razor Pages** sin API: las páginas llaman a los services del mismo proceso (`PageModel → Service → UoW → DbContext`). Decisión y alternativas: `design/ADR-0001-kit-razor-pages.md`.
 
