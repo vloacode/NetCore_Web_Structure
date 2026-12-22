@@ -151,7 +151,8 @@
             "tests/KitWeb.IntegrationTests/TestUsers.cs",
             "tests/KitWeb.IntegrationTests/AccountTests.cs",
             "tests/KitWeb.IntegrationTests/AdminTests.cs",
-            "tests/KitWeb.IntegrationTests/SecurityAuditTests.cs"
+            "tests/KitWeb.IntegrationTests/SecurityAuditTests.cs",
+            "tests/KitWeb.IntegrationTests/SecurityHardeningTests.cs"
           ]
         },
         {

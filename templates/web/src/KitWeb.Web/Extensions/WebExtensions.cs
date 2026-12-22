@@ -3,6 +3,7 @@ using System.Net;
 using System.Text.Encodings.Web;
 using System.Text.Unicode;
 using System.Threading.RateLimiting;
+using Microsoft.AspNetCore.Diagnostics;
 using Microsoft.AspNetCore.Http.Timeouts;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Localization;
@@ -10,6 +11,7 @@ using Microsoft.Extensions.WebEncoders;
 #if (security)
 using Microsoft.AspNetCore.RateLimiting;
 #endif
+using Microsoft.AspNetCore.StaticAssets;
 using KitWeb.Web;
 using KitWeb.Web.Formatting;
 
@@ -119,27 +121,32 @@ public static class WebExtensions
             o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
             o.OnRejected = (context, _) =>
             {
-                if (context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
-                    context.HttpContext.Response.Headers.RetryAfter = ((int)retryAfter.TotalSeconds).ToString(CultureInfo.InvariantCulture);
+                // La ventana deslizante no informa cuánto falta: se libera cupo cada segmento (1 min / 6 = 10 s).
+                if (!context.Lease.TryGetMetadata(MetadataName.RetryAfter, out var retryAfter))
+                    retryAfter = TimeSpan.FromSeconds(10);
+                context.HttpContext.Response.Headers.RetryAfter = ((int)Math.Ceiling(retryAfter.TotalSeconds)).ToString(CultureInfo.InvariantCulture);
                 return ValueTask.CompletedTask;
             };
 
-            // Límite global por usuario (con sesión) o por IP. Los archivos estáticos (css, js, imágenes) no cuentan.
+            // Límite global por usuario (con sesión) o por IP. Los archivos reales de wwwroot (MapStaticAssets) no cuentan;
+            // se reconocen por su endpoint y no por la extensión: /no-existe.js sí cuenta.
+            // Tampoco la página de estado (/Status/404) que se vuelve a ejecutar dentro del mismo request: contaría doble.
             o.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(ctx =>
-                Path.HasExtension(ctx.Request.Path.Value)
+                ctx.GetEndpoint()?.Metadata.GetMetadata<StaticAssetDescriptor>() is not null || ctx.Features.Get<IStatusCodeReExecuteFeature>() is not null
                     ? RateLimitPartition.GetNoLimiter("static")
                     : RateLimitPartition.GetFixedWindowLimiter(
                         ctx.User.Identity?.IsAuthenticated == true
                             ? "user:" + ctx.User.Identity.Name
-                            : "ip:" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown"),
+                            : "ip:" + ClientIpPartition.GetKey(ctx.Connection.RemoteIpAddress),
                         _ => new FixedWindowRateLimiterOptions { PermitLimit = globalLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 }));
 
 #if (security)
             // Formularios de cuenta: límite estricto por IP, solo para los POST (ver la página no consume intentos).
+            // Ventana deslizante: con una fija se podría gastar el cupo al final de un minuto y otra vez al empezar el siguiente.
             o.AddPolicy(AccountFormsPolicy, ctx => HttpMethods.IsPost(ctx.Request.Method)
-                ? RateLimitPartition.GetFixedWindowLimiter(
-                    ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown",
-                    _ => new FixedWindowRateLimiterOptions { PermitLimit = accountLimit, Window = TimeSpan.FromMinutes(1), QueueLimit = 0 })
+                ? RateLimitPartition.GetSlidingWindowLimiter(
+                    ClientIpPartition.GetKey(ctx.Connection.RemoteIpAddress),
+                    _ => new SlidingWindowRateLimiterOptions { PermitLimit = accountLimit, Window = TimeSpan.FromMinutes(1), SegmentsPerWindow = 6, QueueLimit = 0 })
                 : RateLimitPartition.GetNoLimiter("get"));
 #endif
         });

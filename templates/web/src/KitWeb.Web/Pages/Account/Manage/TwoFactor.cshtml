@@ -11,18 +11,15 @@
         {
             <div class="alert alert-success">La verificación en dos pasos está activa.</div>
             <p>Te quedan <strong>@Model.Status.RecoveryCodesLeft</strong> códigos de recuperación.</p>
-            <form method="post" asp-page-handler="RegenerateCodes" class="mb-4">
-                <button type="submit" class="btn btn-outline-secondary" data-confirm="Los códigos anteriores dejarán de funcionar. ¿Continuar?">Generar códigos nuevos</button>
-            </form>
-            <h2 class="h5">Desactivar</h2>
-            <form method="post" asp-page-handler="Disable">
-    <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
-    <div class="mb-3">
-        <label asp-for="Input.Password" class="form-label">Contraseña</label>
-        <input asp-for="Input.Password" type="password" class="form-control" autocomplete="current-password" />
-        <span asp-validation-for="Input.Password"></span>
-    </div>
-                <button type="submit" class="btn btn-outline-danger">Desactivar verificación en dos pasos</button>
+            <form method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger" role="alert"></div>
+                <div class="mb-3">
+                    <label asp-for="Input.Password" class="form-label">Contraseña (para confirmar cualquiera de estos cambios)</label>
+                    <input asp-for="Input.Password" type="password" class="form-control" autocomplete="current-password" />
+                    <span asp-validation-for="Input.Password"></span>
+                </div>
+                <button type="submit" asp-page-handler="RegenerateCodes" class="btn btn-outline-secondary" data-confirm="Los códigos anteriores dejarán de funcionar. ¿Continuar?">Generar códigos nuevos</button>
+                <button type="submit" asp-page-handler="Disable" class="btn btn-outline-danger">Desactivar verificación en dos pasos</button>
             </form>
         }
         else

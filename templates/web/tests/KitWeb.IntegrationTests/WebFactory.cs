@@ -48,6 +48,7 @@ public sealed class WebFactory : WebApplicationFactory<Program>, IAsyncLifetime
         builder.UseSetting("RateLimiting:GlobalPermitLimit", "100000");
 #if (security)
         builder.UseSetting("RateLimiting:AccountPermitLimit", "100000");
+        builder.UseSetting("Security:RequireAdminTwoFactor", "false");   // el admin sembrado no tiene 2FA; se prueba en SecurityHardeningTests
         builder.UseSetting("App:BaseUrl", "https://localhost");
         builder.UseSetting("Seed:AdminEmail", TestUsers.AdminEmail);
         builder.UseSetting("Seed:AdminPassword", TestUsers.AdminPassword);

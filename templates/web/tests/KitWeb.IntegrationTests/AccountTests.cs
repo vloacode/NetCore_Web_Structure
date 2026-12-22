@@ -41,7 +41,7 @@ public sealed class AccountTests(WebFactory factory) : IAsyncLifetime
     }
 
     [Fact]
-    public async Task Login_FiveWrongPasswords_LocksTheAccount()
+    public async Task Login_FiveWrongPasswords_LocksTheAccountWithoutRevealingIt()
     {
         var browser = factory.CreateBrowser();
         for (var i = 0; i < 5; i++)
@@ -49,7 +49,8 @@ public sealed class AccountTests(WebFactory factory) : IAsyncLifetime
 
         var response = await browser.SubmitFormAsync("/Account/Login", Form(TestUsers.AdminEmail, TestUsers.AdminPassword));
 
-        await response.ShouldShowErrorAsync("Cuenta bloqueada temporalmente");
+        await response.ShouldShowErrorAsync("Email o contraseña incorrectos.");
+        factory.Emails.Sent.ShouldContain(e => e.To == TestUsers.AdminEmail);
     }
 
     [Fact]

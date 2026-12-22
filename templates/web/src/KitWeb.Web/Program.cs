@@ -25,6 +25,7 @@ builder.Services
     .AddObservability(builder.Configuration);       // OpenTelemetry
 
 var app = builder.Build();
+app.EnsureProductionReady();   // fuera de desarrollo, una configuración insegura no arranca (standards/13)
 SiteCookies.EnsureAllowed(app.Configuration, app.Environment);   // Cookies:AllowHttp solo en Development
 
 // ---------- Pipeline HTTP (el orden importa) ----------
