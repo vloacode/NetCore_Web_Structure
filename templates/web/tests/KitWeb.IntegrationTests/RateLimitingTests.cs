@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
-using KitWeb.Extensions;
+using KitWeb.Application.Common;
 
 namespace KitWeb.IntegrationTests;
 

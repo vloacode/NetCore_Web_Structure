@@ -56,6 +56,8 @@ Con `<OutputType>Exe</OutputType>`, sin `Version` en los `PackageReference` (ges
 ## Tests de arquitectura — [`ArchitectureTests.cs`](../templates/web/tests/KitWeb.IntegrationTests/ArchitectureTests.cs)
 Comprueban las reglas de oro sobre el código real, sin base de datos: ningún `PageModel` recibe `DbContext`/`IUnitOfWork`/repositorios, cada `*Service` de `Features/` con su `I*Service`, métodos de service que devuelven `Task<Result>`, cada entidad con `DbSet` y configuración EF, ningún atributo de autorización en `OnGet`/`OnPost` y, con seguridad, cada página fuera de `Account/` con `[HasPermission]` o `[AllowAnonymous]`. **No se desactivan**: si fallan, se corrige el código (o se registra un ADR y se ajusta la regla).
 
+Además: ningún service de `Features/` recibe un `DbContext`, sus métodos reciben `CancellationToken` y sus contratos no exponen entidades. **`LayerDependencyTests.cs`** lee el código fuente y comprueba la dirección entre capas (`standards/01`), que no haya SQL crudo sin parámetros y que la hora venga de `TimeProvider`. Si una regla estorba en un caso real, se cambia el código o la regla con un ADR; no se borra el test.
+
 ## Convenciones
 - Nombre: `Accion_Escenario_ResultadoEsperado` (`Create_WithDuplicateCode_ShowsConflict`).
 - Estructura Arrange / Act / Assert, separada por líneas en blanco.

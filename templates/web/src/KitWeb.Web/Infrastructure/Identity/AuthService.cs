@@ -129,7 +129,7 @@ public sealed class AuthService(
         {
             var valid = await validator.ValidateAsync(userManager, user, input.Password);
             if (!valid.Succeeded)
-                return Error.FromIdentity(valid.Errors);
+                return valid.Errors.ToError();
         }
 
         // No revelar si el email existe: se responde igual (y con el mismo trabajo) y se avisa al dueño real por email.
@@ -142,7 +142,7 @@ public sealed class AuthService(
 
         var created = await userManager.CreateAsync(user, input.Password);
         if (!created.Succeeded)
-            return Error.FromIdentity(created.Errors);
+            return created.Errors.ToError();
 
         await userManager.AddToRoleAsync(user, AppRoles.User);
 
@@ -216,7 +216,7 @@ public sealed class AuthService(
         if (!result.Succeeded)
             return result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.InvalidToken))
                 ? AuthErrors.InvalidToken
-                : Error.FromIdentity(result.Errors);
+                : result.Errors.ToError();
 
         // Quien recibió el enlace en su buzón demostró ser dueño del email.
         if (!user.EmailConfirmed)
@@ -249,7 +249,7 @@ public sealed class AuthService(
         // El UserName se mantiene igual al email.
         var renamed = await userManager.SetUserNameAsync(user, email);
         if (!renamed.Succeeded)
-            return Error.FromIdentity(renamed.Errors);
+            return renamed.Errors.ToError();
 
         await audit.WriteAsync(SecurityEventTypes.EmailChanged, user.Id, null, ct);
         if (oldEmail is not null)

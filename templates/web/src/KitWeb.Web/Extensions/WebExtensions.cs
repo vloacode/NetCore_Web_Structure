@@ -12,6 +12,7 @@ using Microsoft.Extensions.WebEncoders;
 using Microsoft.AspNetCore.RateLimiting;
 #endif
 using Microsoft.AspNetCore.StaticAssets;
+using KitWeb.Application.Common;
 using KitWeb.Web;
 using KitWeb.Web.Formatting;
 

@@ -1,3 +1,4 @@
+using KitWeb.Application.Common.Security;
 using KitWeb.Web.Authorization;
 using KitWeb.Web.Pages;
 

@@ -95,12 +95,12 @@ public sealed class UserAdminService(
         var created = await uow.ExecuteInTransactionAsync(async _ =>
         {
             var result = await userManager.CreateAsync(user);   // sin contraseña: la define el usuario
-            if (!result.Succeeded) return Result.Failure(Error.FromIdentity(result.Errors));
+            if (!result.Succeeded) return Result.Failure(result.Errors.ToError());
 
             if (roles.Count > 0)
             {
                 result = await userManager.AddToRolesAsync(user, roles);
-                if (!result.Succeeded) return Result.Failure(Error.FromIdentity(result.Errors));
+                if (!result.Succeeded) return Result.Failure(result.Errors.ToError());
             }
             return Result.Success();
         }, ct);
@@ -147,7 +147,7 @@ public sealed class UserAdminService(
 
         user.IsActive = isActive;
         var result = await userManager.UpdateAsync(user);
-        if (!result.Succeeded) return Error.FromIdentity(result.Errors);
+        if (!result.Succeeded) return result.Errors.ToError();
 
         if (!isActive)
             await userManager.UpdateSecurityStampAsync(user);   // sus sesiones abiertas caen en la siguiente validación
@@ -178,12 +178,12 @@ public sealed class UserAdminService(
             if (toRemove.Count > 0)
             {
                 var removed = await userManager.RemoveFromRolesAsync(user, toRemove);
-                if (!removed.Succeeded) return Result.Failure(Error.FromIdentity(removed.Errors));
+                if (!removed.Succeeded) return Result.Failure(removed.Errors.ToError());
             }
             if (toAdd.Count > 0)
             {
                 var added = await userManager.AddToRolesAsync(user, toAdd);
-                if (!added.Succeeded) return Result.Failure(Error.FromIdentity(added.Errors));
+                if (!added.Succeeded) return Result.Failure(added.Errors.ToError());
             }
             return Result.Success();
         }, ct);

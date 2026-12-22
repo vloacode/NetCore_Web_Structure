@@ -1,7 +1,6 @@
 using System.Security.Claims;
-using KitWeb.Application.Common.Security;
 
-namespace KitWeb.Web.Authorization;
+namespace KitWeb.Application.Common.Security;
 
 /// <summary>
 /// Un administrador sin 2FA no puede usar sus permisos hasta activarla en su cuenta (standards/05).
