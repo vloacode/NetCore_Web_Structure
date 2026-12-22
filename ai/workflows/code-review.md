@@ -22,6 +22,7 @@ Antes de un merge, al terminar una tarea grande o cuando el usuario pide "revisa
    - POST con PRG; permiso en la clase de cada página `[SEC]`; sin scripts inline, `style=""` ni CDN.
    - `CancellationToken` y `TimeProvider`; nada de `DateTime.Now`.
    - Permisos en cada acción `[SEC]`; SQL parametrizado.
+   - Código de más y memoria (`standards/18`): lo que no se pidió, capas nuevas, `Where` dentro de un `foreach`, `ToList` intermedios. Reglas CA apagadas = bloqueante.
 4. **Lecciones aprendidas**: comprobar que no se repite ninguno de los errores de `standards/99`.
 5. **Tests**: ¿cubren los criterios y los errores nuevos? ¿Pasan?
 6. **Documentación**: ¿se actualizaron el módulo, `docs/03`, `docs/07` `[SEC]` y `PROJECT_STATUS`?

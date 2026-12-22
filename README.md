@@ -4,7 +4,7 @@ Kit para que una IA (Claude Code, opencode, Hermes Agent, Cursor, Copilot, Codex
 
 Es el kit hermano de [NetCore_API_Structure](https://github.com/vloacode/NetCore_API_Structure): misma filosofía y misma capa de datos, pero **sin API**. Las páginas hablan directo con la base de datos a través de los services del mismo proceso.
 
-> Versión **1.1.0** (novedades en `CHANGELOG.md`). Todas las combinaciones (con o sin seguridad × SQL Server o PostgreSQL × llave Guid, int o long) se verifican generando, migrando y corriendo sus tests contra bases reales.
+> Versión **1.2.0** (novedades en `CHANGELOG.md`). Todas las combinaciones (con o sin seguridad × SQL Server o PostgreSQL × llave Guid, int o long) se verifican generando, migrando y corriendo sus tests contra bases reales.
 
 **Stack:** Razor Pages · services con `Result<T>` · EF Core con Repository + Unit of Work + Specification · FluentValidation · `Program.cs` como índice con `Extensions/` por área · Bootstrap 5 local · CSP estricta · OpenTelemetry · Identity local con cookie + 2FA + permisos (opcional). Sin MediatR ni AutoMapper.
 

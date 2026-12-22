@@ -36,4 +36,5 @@ Stack fijo: **.NET LTS vigente (hoy 10) · ASP.NET Core Razor Pages · EF Core (
 | `14-coding-standards.md` | Estilo C#, analizadores, formato, Git | Todos |
 | `15-ui-conventions.md` | Layout, Bootstrap local, partials, mensajes, fechas, cultura, accesibilidad, JavaScript sin inline | Todos |
 | `16-framework-versions.md` | Versiones de .NET, piezas dependientes, migración | Todos |
+| `18-lean-code.md` | Código corto, colecciones y memoria. Leer antes de escribir C# | Todos |
 | `99-lessons-learned.md` | Errores de implementaciones anteriores y la regla que los evita | Todos |

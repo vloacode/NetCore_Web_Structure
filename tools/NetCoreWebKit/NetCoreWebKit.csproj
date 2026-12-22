@@ -13,7 +13,7 @@
     <PackAsTool>true</PackAsTool>
     <ToolCommandName>netcoreweb-kit</ToolCommandName>
     <PackageId>NetCoreWebKit</PackageId>
-    <Version>1.1.0</Version>
+    <Version>1.2.0</Version>
     <Authors>NetCore_Web_Structure</Authors>
     <Description>Asistente paso a paso para crear aplicaciones web ASP.NET Core Razor Pages con el kit NetCore_Web_Structure: EF Core (Repository + Unit of Work), Identity local con cookie + 2FA opcional, CSP estricta, SQL Server o PostgreSQL, guía para IA incluida.</Description>
     <PackageTags>aspnetcore;razorpages;template;efcore;identity;scaffolding;ai</PackageTags>

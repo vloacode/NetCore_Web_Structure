@@ -60,6 +60,7 @@ Resumen; el detalle está en `standards/01-solution-architecture.md`.
 9. Con seguridad: cada página lleva `[HasPermission(...)]` **en la clase del PageModel** (Razor Pages ignora los atributos en `OnGet`/`OnPost`). Lectura y escritura van en páginas distintas.
 10. **Nunca crear entidades de ejemplo.** Las entidades salen de `docs/05-domain-model.md` y `docs/modules/`, y se generan con `kitweb-entity`.
 11. Construir **por fases** (`ai/implementation-phases.md`): una fase o una entidad por sesión, con su verificación en verde.
+11b. **Código corto y rápido** (`standards/18-lean-code.md`): solo lo que se pidió, métodos cortos con la forma que ya existe, sin capas ni helpers nuevos, la colección correcta y un solo `ToList`.
 12. Si algo contradice un standard, se registra un ADR (`ai/workflows/record-decision.md`) antes de hacerlo.
 
 ## 6. Idioma y estilo
