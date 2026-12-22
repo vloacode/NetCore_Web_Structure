@@ -24,12 +24,13 @@ public sealed class TwoFactorModel(IAccountService account, IValidator<PasswordI
 
     public async Task<IActionResult> OnPostRegenerateCodesAsync(CancellationToken ct)
     {
-        var result = await account.RegenerateRecoveryCodesAsync(ct);
-        if (result.IsFailure)
-        {
-            if (await LoadAsync(ct) is { } error) return error;
-            return PageWithError(result.Error);
-        }
+        if (await LoadAsync(ct) is { } error) return error;
+        if (!await ValidateAsync(validator, Input, ct))
+            return Page();
+
+        var result = await account.RegenerateRecoveryCodesAsync(Input, ct);
+        if (result.IsFailure) return PageWithError(result.Error);
+
         TempData[RecoveryCodesModel.TempDataKey] = string.Join(' ', result.Value.RecoveryCodes);
         return RedirectToPage("./RecoveryCodes");
     }

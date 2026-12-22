@@ -14,7 +14,8 @@ public sealed class HasPermissionAttribute(string permission) : AuthorizeAttribu
 }
 
 /// <summary>Crea las políticas de permiso al vuelo: no hay que registrar una política por permiso.</summary>
-public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> options) : DefaultAuthorizationPolicyProvider(options)
+public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> options, IConfiguration configuration)
+    : DefaultAuthorizationPolicyProvider(options)
 {
     public override async Task<AuthorizationPolicy?> GetPolicyAsync(string policyName)
     {
@@ -25,8 +26,9 @@ public sealed class PermissionPolicyProvider(IOptions<AuthorizationOptions> opti
 
         return new AuthorizationPolicyBuilder()
             .RequireAuthenticatedUser()
-            .RequireAssertion(ctx => ctx.User.IsInRole(AppRoles.Admin)                 // Admin pasa todo
-                                  || ctx.User.HasClaim(Permissions.ClaimType, permission))
+            .RequireAssertion(ctx => !AdminTwoFactor.IsMissing(ctx.User, configuration)
+                                     && (ctx.User.IsInRole(AppRoles.Admin)                 // Admin (con 2FA) pasa todo
+                                         || ctx.User.HasClaim(Permissions.ClaimType, permission)))
             .Build();
     }
 }

@@ -39,6 +39,7 @@ public static class SecurityExtensions
             })
             .AddEntityFrameworkStores<AppDbContext>()
             .AddSignInManager<AppSignInManager>()
+            .AddClaimsPrincipalFactory<AppClaimsFactory>()
             .AddDefaultTokenProviders();   // email confirm, reset password, change email, authenticator (TOTP)
 
         // Vigencia de los tokens de email (confirmación, reset, cambio de email).

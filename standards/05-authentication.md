@@ -48,16 +48,18 @@ El módulo viene **completo** en la plantilla, en español y sin el paquete Iden
 ## Reglas
 1. Identity **local** con cookie (`AddIdentity` + `AppSignInManager`), sin proveedores externos. Email confirmado obligatorio para iniciar sesión.
 2. Política de contraseñas: mínimo 8, dígito, minúscula, mayúscula, símbolo, 4 caracteres únicos. Lockout: 5 intentos, 15 min (también para el código de 2FA).
-3. Respuestas que no revelan si un email existe (registro, reenvío, recuperación). El motivo de un login rechazado (email sin confirmar, cuenta desactivada) solo se muestra si la contraseña es correcta.
+3. Respuestas que no revelan si un email existe (login, registro, reenvío, recuperación): mismo mensaje y mismo trabajo en ambos casos (`DecoyPassword`, emails en cola) y una duración mínima común (`ResponseTimeFloor`, 500 ms). Una **cuenta bloqueada** responde igual que una contraseña incorrecta y el dueño recibe un aviso por email. El motivo de un rechazo (email sin confirmar, cuenta desactivada) solo se dice a quien sabe la contraseña.
 4. Los enlaces de los emails usan `App:BaseUrl`, **nunca** el Host del request (un Host falso envenenaría el enlace de recuperación).
 5. `returnUrl` solo si es local (`LocalUrlOrHome`): nada de redirecciones abiertas.
 6. Las páginas de cuenta solo llaman a `IAuthService` / `IAccountService`; ningún `PageModel` usa `UserManager` ni `SignInManager` directamente.
 7. `Seed:AdminPassword` solo en user-secrets o variables de entorno.
-8. Login, 2FA, registro, recuperación y reenvío usan la política de rate limit `account-forms` (10 POST/min por IP, `RateLimiting:AccountPermitLimit`).
+8. Login, 2FA, registro, recuperación y reenvío usan la política de rate limit `account-forms` (10 POST/min por IP con ventana deslizante, `RateLimiting:AccountPermitLimit`).
 9. Un campo nuevo del usuario: propiedad en `AppUser` + formulario/validador en `AuthContracts`/`AuthValidators` + página + migración.
 10. Emails reales: generar con `--email smtp` (MailKit) o registrar otro `IEmailSender` (SendGrid, SES…) en `PersistenceExtensions` con un ADR.
 11. **Bitácora de seguridad**: todo evento de seguridad nuevo se escribe con `audit.WriteAsync(SecurityEventTypes.X, userId, detalles)`, después de que la acción tuvo éxito. Nunca contraseñas, tokens ni códigos en `details`.
 12. El QR de 2FA no viene incluido (la clave y el enlace `otpauth://` bastan). Para mostrarlo, agregar una librería JS **local** (sin CDN, por la CSP) y registrar la decisión.
+13. **Administradores con 2FA** (`Security:RequireAdminTwoFactor`, `true` salvo en Development): sin 2FA, el rol `Admin` no pasa ningún `[HasPermission]`; su cuenta (`/Account/Manage`) sigue disponible para activarla. `/Account/AccessDenied` enlaza a la página para activarla.
+14. Restablecer la contraseña libera el bloqueo automático por intentos, **nunca** el que puso un administrador.
 
 ## Bitácora de seguridad (`/Admin/SecurityEvents`, permiso `audit.read`)
 | Evento | Cuándo |

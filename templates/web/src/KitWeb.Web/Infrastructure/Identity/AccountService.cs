@@ -164,13 +164,18 @@ public sealed class AccountService(
         return Result.Success();
     }
 
-    public async Task<Result<RecoveryCodesDto>> RegenerateRecoveryCodesAsync(CancellationToken ct)
+    public async Task<Result<RecoveryCodesDto>> RegenerateRecoveryCodesAsync(PasswordInput input, CancellationToken ct)
     {
         var user = await GetCurrentUserAsync();
         if (user is null) return AuthErrors.NotAuthenticated;
         if (!user.TwoFactorEnabled) return AuthErrors.TwoFactorNotEnabled;
 
+        // Con la contraseña, igual que al desactivar 2FA: una sesión robada no basta para llevarse los códigos.
+        if (!await userManager.CheckPasswordAsync(user, input.Password))
+            return AuthErrors.InvalidPassword;
+
         var codes = await userManager.GenerateNewTwoFactorRecoveryCodesAsync(user, RecoveryCodeCount);
+        await emails.SendSecurityNoticeAsync(user.Email!, "Se generaron códigos de recuperación nuevos en tu cuenta.", ct);
         return new RecoveryCodesDto(codes?.ToList() ?? []);
     }
 

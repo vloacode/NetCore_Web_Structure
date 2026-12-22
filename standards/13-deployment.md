@@ -79,6 +79,8 @@ El despliegue (CD) va en otro workflow o job, que solo corre con la CI en verde:
 - Variables de entorno y secretos en la configuración del sitio o del sistema, nunca en archivos del repositorio.
 
 ## Checklist de producción
+- [ ] `AllowedHosts` con los dominios reales y, con seguridad, `DataProtection:Certificate*` y un `IEmailSender` real: si falta algo, la aplicación no arranca (`standards/09`, "Arranque seguro").
+- [ ] `[SEC]` Cada administrador activó 2FA (`Security:RequireAdminTwoFactor`): sin ella no puede usar sus permisos.
 - [ ] `ASPNETCORE_ENVIRONMENT=Production`: `/Error` sin detalles en lugar de la página de excepciones de desarrollo.
 - [ ] Cadena de conexión con un usuario de BD de **mínimos privilegios** (sin DDL; las migraciones usan otro usuario).
 - [ ] HTTPS y HSTS activos (las cookies son `Secure`: sin HTTPS no hay sesión ni formularios). `App:BaseUrl` con la URL pública real `[SEC]`.
@@ -86,7 +88,7 @@ El despliegue (CD) va en otro workflow o job, que solo corre con la CI en verde:
 - [ ] Health checks conectados al orquestador o balanceador.
 - [ ] Observabilidad: OpenTelemetry o Application Insights con alertas (`standards/10`).
 - [ ] Backups de la base de datos y prueba de restauración documentada en `docs/runbooks/`.
-- [ ] **Llaves de Data Protection persistentes** (ya en la BD con `PersistKeysToDbContext`): cifran la cookie de sesión, el antiforgery y los enlaces de email. Si se pierden al reiniciar o cada instancia tiene las suyas, todos pierden la sesión y los formularios fallan. Para cifrarlas en reposo: certificado o Key Vault.
+- [ ] **Llaves de Data Protection persistentes** (ya en la BD con `PersistKeysToDbContext`): cifran la cookie de sesión, el antiforgery y los enlaces de email. Si se pierden al reiniciar o cada instancia tiene las suyas, todos pierden la sesión y los formularios fallan. Cifradas con el certificado de `DataProtection:*` (`standards/09`).
 - [ ] `[SEC]` `IEmailSender` real (SMTP con MailKit, SendGrid, etc.) y plantillas HTML.
 - [ ] `[SEC]` Límite de los formularios de cuenta (`RateLimiting:AccountPermitLimit`) ajustado.
 - [ ] Logs sin datos sensibles (nunca contraseñas, tokens ni códigos 2FA).

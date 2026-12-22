@@ -19,8 +19,20 @@ public sealed class AuthService(
 {
     public async Task<Result<LoginOutcome>> LoginAsync(LoginInput input, CancellationToken ct)
     {
+        var startedAt = clock.GetTimestamp();
+        var result = await LoginCoreAsync(input, ct);
+        if (result.IsFailure)
+            await ResponseTimeFloor.WaitAsync(clock, startedAt, ct);
+        return result;
+    }
+
+    private async Task<Result<LoginOutcome>> LoginCoreAsync(LoginInput input, CancellationToken ct)
+    {
         var email = input.Email.Trim();
         var user = await userManager.FindByEmailAsync(email);
+        if (user?.PasswordHash is null)
+            DecoyPassword.Verify(userManager, input.Password);
+
         if (user is null)
         {
             await audit.WriteAsync(SecurityEventTypes.LoginFailed, null, "Email no registrado", ct);
@@ -43,7 +55,12 @@ public sealed class AuthService(
         if (result.IsLockedOut)
         {
             await audit.WriteAsync(wasLockedOut ? SecurityEventTypes.LoginBlocked : SecurityEventTypes.AccountLocked, user.Id, null, ct);
-            return AuthErrors.LockedOut;
+            // Misma respuesta que una contraseña incorrecta: "bloqueada" confirmaría que el email existe. El dueño recibe un aviso.
+            if (!wasLockedOut)
+                await emails.SendLockedOutAsync(user, ct);
+            else if (user.PasswordHash is not null)
+                DecoyPassword.Verify(userManager, input.Password);
+            return AuthErrors.InvalidCredentials;
         }
 
         if (result.IsNotAllowed)
@@ -88,14 +105,15 @@ public sealed class AuthService(
 
     public async Task<Result> RegisterAsync(RegisterInput input, CancellationToken ct)
     {
-        var email = input.Email.Trim();
+        var startedAt = clock.GetTimestamp();
+        var result = await RegisterCoreAsync(input, ct);
+        await ResponseTimeFloor.WaitAsync(clock, startedAt, ct);
+        return result;
+    }
 
-        // No revelar si el email existe: se responde igual y se avisa al dueño real por email.
-        if (await userManager.FindByEmailAsync(email) is not null)
-        {
-            await emails.SendAccountExistsAsync(email, ct);
-            return Result.Success();
-        }
+    private async Task<Result> RegisterCoreAsync(RegisterInput input, CancellationToken ct)
+    {
+        var email = input.Email.Trim();
 
         var user = new AppUser
         {
@@ -105,6 +123,22 @@ public sealed class AuthService(
             LastName = input.LastName?.Trim(),
             CreatedAt = clock.GetUtcNow().UtcDateTime
         };
+
+        // La contraseña se valida ANTES de buscar el email: si no, una débil daría error solo con emails nuevos.
+        foreach (var validator in userManager.PasswordValidators)
+        {
+            var valid = await validator.ValidateAsync(userManager, user, input.Password);
+            if (!valid.Succeeded)
+                return Error.FromIdentity(valid.Errors);
+        }
+
+        // No revelar si el email existe: se responde igual (y con el mismo trabajo) y se avisa al dueño real por email.
+        if (await userManager.FindByEmailAsync(email) is not null)
+        {
+            _ = userManager.PasswordHasher.HashPassword(user, input.Password);
+            await emails.SendAccountExistsAsync(email, ct);
+            return Result.Success();
+        }
 
         var created = await userManager.CreateAsync(user, input.Password);
         if (!created.Succeeded)
@@ -135,6 +169,14 @@ public sealed class AuthService(
 
     public async Task<Result> ResendConfirmationAsync(EmailInput input, CancellationToken ct)
     {
+        var startedAt = clock.GetTimestamp();
+        var result = await ResendConfirmationCoreAsync(input, ct);
+        await ResponseTimeFloor.WaitAsync(clock, startedAt, ct);
+        return result;
+    }
+
+    private async Task<Result> ResendConfirmationCoreAsync(EmailInput input, CancellationToken ct)
+    {
         var user = await userManager.FindByEmailAsync(input.Email.Trim());
         if (user is { EmailConfirmed: false, IsActive: true })
         {
@@ -145,6 +187,14 @@ public sealed class AuthService(
     }
 
     public async Task<Result> ForgotPasswordAsync(EmailInput input, CancellationToken ct)
+    {
+        var startedAt = clock.GetTimestamp();
+        var result = await ForgotPasswordCoreAsync(input, ct);
+        await ResponseTimeFloor.WaitAsync(clock, startedAt, ct);
+        return result;
+    }
+
+    private async Task<Result> ForgotPasswordCoreAsync(EmailInput input, CancellationToken ct)
     {
         var user = await userManager.FindByEmailAsync(input.Email.Trim());
         if (user is { IsActive: true })
@@ -176,7 +226,9 @@ public sealed class AuthService(
         }
 
         await userManager.ResetAccessFailedCountAsync(user);
-        await userManager.SetLockoutEndDateAsync(user, null);
+        // Libera el bloqueo automático por intentos, nunca el que puso un administrador (dura más que el automático).
+        if (user.LockoutEnd is { } end && end <= clock.GetUtcNow() + userManager.Options.Lockout.DefaultLockoutTimeSpan)
+            await userManager.SetLockoutEndDateAsync(user, null);
         await audit.WriteAsync(SecurityEventTypes.PasswordReset, user.Id, null, ct);
         await emails.SendSecurityNoticeAsync(user.Email!, "Tu contraseña fue restablecida. Si no fuiste tú, contacta soporte.", ct);
         return Result.Success();

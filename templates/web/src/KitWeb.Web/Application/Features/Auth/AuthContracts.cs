@@ -136,7 +136,7 @@ public sealed class RoleInput
 
 public static class AuthErrors
 {
-    public static readonly Error InvalidCredentials = Error.Unauthorized("Auth.InvalidCredentials", "Email o contraseña incorrectos.");
+    public static readonly Error InvalidCredentials = Error.Unauthorized("Auth.InvalidCredentials", "Email o contraseña incorrectos. Tras varios intentos fallidos, el acceso se bloquea unos minutos.");
     public static readonly Error LockedOut = Error.Forbidden("Auth.LockedOut", "Cuenta bloqueada temporalmente por intentos fallidos. Intente más tarde.");
     public static readonly Error AccountDisabled = Error.Forbidden("Auth.AccountDisabled", "La cuenta está desactivada.");
     public static readonly Error EmailNotConfirmed = Error.Forbidden("Auth.EmailNotConfirmed", "Debe confirmar su email antes de iniciar sesión.");
@@ -196,7 +196,7 @@ public interface IAccountService
     Task<Result<TwoFactorSetupDto>> GetAuthenticatorSetupAsync(CancellationToken ct);
     Task<Result<RecoveryCodesDto>> EnableTwoFactorAsync(TwoFactorCodeInput input, CancellationToken ct);
     Task<Result> DisableTwoFactorAsync(PasswordInput input, CancellationToken ct);
-    Task<Result<RecoveryCodesDto>> RegenerateRecoveryCodesAsync(CancellationToken ct);
+    Task<Result<RecoveryCodesDto>> RegenerateRecoveryCodesAsync(PasswordInput input, CancellationToken ct);
 }
 
 public interface IUserAdminService

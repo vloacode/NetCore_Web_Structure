@@ -53,14 +53,30 @@ Nombres y política salen de [`SiteCookies`](../templates/web/src/KitWeb.Web/Web
 - Detrás de un proxy que termina TLS, no se usa `AllowHttp`: se activa `ReverseProxy:Enabled` para que el sitio vea el esquema HTTPS real (`standards/13a`).
 
 ## Llaves de Data Protection (todos los perfiles)
-Data Protection cifra la cookie de sesión, el token antiforgery, TempData y los enlaces de email. La plantilla guarda las llaves en la BD (`DataProtectionKeys`, `PersistKeysToDbContext`, `SetApplicationName`): sin eso, **cada reinicio o cada réplica desloguea a todos** y los formularios abiertos fallan con 400. Para cifrarlas en reposo: `ProtectKeysWithCertificate` o Key Vault (`key-vault` en el catálogo), con ADR.
+Data Protection cifra la cookie de sesión, el token antiforgery, TempData y los enlaces de email. La plantilla guarda las llaves en la BD (`DataProtectionKeys`, `PersistKeysToDbContext`, `SetApplicationName`): sin eso, **cada reinicio o cada réplica desloguea a todos** y los formularios abiertos fallan con 400. **Cifradas en reposo** con el certificado de `DataProtection:*` (`ProtectKeysFromConfiguration`); con seguridad es obligatorio fuera de desarrollo. Con Key Vault (`key-vault` en el catálogo), reemplazar esa llamada.
+
+Para generar el certificado (la vigencia no caduca las llaves, pero conviene rotarlo):
+```bash
+openssl req -x509 -newkey rsa:3072 -nodes -days 1825 -subj "/CN=dataprotection" -keyout dp.key -out dp.crt
+openssl pkcs12 -export -inkey dp.key -in dp.crt -out dp.pfx     # pide la clave: DataProtection:CertificatePassword
+base64 -w0 dp.pfx                                               # para DataProtection:CertificateBase64
+```
+Guardar una copia del `.pfx` fuera del servidor: sin él, las llaves cifradas no se pueden leer.
 
 ## Límites
 - **Body:** 10 MB global en Kestrel. Páginas con archivos: `[RequestSizeLimit(n)]` en la clase, con el valor justo.
 - **Paginación:** `PaginationParams.MaxPageSize = 100`. Nunca pintar tablas completas que crecen.
 - **Tiempo por request:** 30 s por defecto (`RequestTimeouts:DefaultSeconds`) → 504.
-- **Rate limiting:** global (`RateLimiting:GlobalPermitLimit`, 300/min) **por usuario** con sesión y **por IP** sin sesión; los archivos estáticos no cuentan. Estricto en los formularios de cuenta (`RateLimiting:AccountPermitLimit`, 10 POST/min por IP) `[SEC]`. Con proxy o balanceador, activar `ReverseProxy:Enabled` con los proxies conocidos (`standards/13a`) para usar la IP real.
+- **Rate limiting:** global (`RateLimiting:GlobalPermitLimit`, 300/min) **por usuario** con sesión y **por IP** sin sesión; los archivos reales de `wwwroot` no cuentan (una ruta inexistente con extensión sí). Estricto en los formularios de cuenta (`RateLimiting:AccountPermitLimit`, 10 POST/min por IP, ventana deslizante) `[SEC]`. Toda clave por IP usa `ClientIpPartition.GetKey` (IPv6 agrupado por /64). Con proxy o balanceador, activar `ReverseProxy:Enabled` con los proxies conocidos (`standards/13a`) para usar la IP real.
 - **Timeouts:** `HttpClient` a terceros siempre con timeout (`standards/11`).
+
+## Arranque seguro (`ProductionReadiness`)
+Fuera de `Development` y `Testing`, la aplicación **no arranca** si queda una configuración de desarrollo, y el mensaje lista todo lo que falta:
+| Clave | Qué exige |
+|---|---|
+| `AllowedHosts` | Los dominios reales (no vacío ni `*`), por ejemplo `midominio.com;localhost`. `localhost` lo usa el healthcheck del contenedor; una sonda que llama por IP debe enviar un `Host` permitido |
+| `IEmailSender` `[SEC]` | Un envío real: `LoggingEmailSender` deja en el log los enlaces con token |
+| `DataProtection:CertificatePath` o `CertificateBase64` (+ `CertificatePassword`) `[SEC]` | Certificado que cifra las llaves guardadas en la BD |
 
 ## Secretos
 - Desarrollo: `dotnet user-secrets` (o `appsettings.Development.local.json`, ignorado por git). Producción: variables de entorno o Azure Key Vault.
@@ -68,9 +84,10 @@ Data Protection cifra la cookie de sesión, el token antiforgery, TempData y los
 - Variables de entorno con doble guion bajo: `ConnectionStrings__Default`, `Seed__AdminPassword`.
 
 ## Emails
-- `--email log` (por defecto): el email se escribe en el log. Solo para desarrollo.
+- `--email log` (por defecto): el email se escribe en el log. Solo para desarrollo (con seguridad, no arranca en producción).
 - `--email smtp`: `SmtpEmailSender` con MailKit (STARTTLS en el 587). `Smtp:Password` en secretos. En desarrollo, `docker-compose` levanta **Mailpit** (bandeja web en `http://localhost:8025`) y `appsettings.Development.json` apunta a él.
 - Los enlaces se arman con `App:BaseUrl`, nunca con el Host del request (`standards/05`).
+- El envío va por una cola en memoria (`QueuedEmailSender` → `EmailDispatcher`): el request no espera al servidor de correo, así su duración no delata si el email existe.
 - Un fallo de envío se registra y no hace fallar la operación. Si un email no puede perderse, usar outbox.
 
 ## Datos sensibles
@@ -83,7 +100,7 @@ Data Protection cifra la cookie de sesión, el token antiforgery, TempData y los
 dotnet list package --vulnerable --include-transitive
 dotnet list package --outdated
 ```
-Correr ambos en CI (`standards/13`). Un paquete con vulnerabilidad alta o crítica bloquea el merge. Las librerías de `wwwroot/lib` se revisan a mano en cada versión del kit.
+Correr ambos en CI (`standards/13`). La CI generada también busca secretos en el historial (gitleaks) y analiza el código con CodeQL (gratis en repos públicos; en privados requiere GitHub Code Security y la variable `CODEQL_ENABLED=true`). Las reglas de seguridad del compilador (`AnalysisModeSecurity=All`) corren en cada build. Un paquete con vulnerabilidad alta o crítica bloquea el merge. Las librerías de `wwwroot/lib` se revisan a mano en cada versión del kit.
 
 ## Checklist de seguridad por página
 - [ ] Con seguridad: `[HasPermission]` en la clase (lectura y escritura en páginas distintas). Sin seguridad: escritura aprobada explícitamente como pública.

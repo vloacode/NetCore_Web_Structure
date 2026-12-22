@@ -5,6 +5,28 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 - **MINOR**: standards, flujos, roles u opciones nuevas compatibles.
 - **PATCH**: correcciones de texto o de ejemplos.
 
+## [1.1.0] - 2026-12-22
+### Seguridad
+- **Arranque seguro**: fuera de Development/Testing no arranca con `AllowedHosts` abierto ni, con seguridad, con emails al log o llaves de Data Protection sin cifrar (`DataProtection:Certificate*`).
+- **Administradores con 2FA obligatoria** (`Security:RequireAdminTwoFactor`; desactivada en Development).
+- **El login y el registro ya no delatan si un email existe**: cuenta bloqueada y email inexistente responden igual, con el mismo trabajo; la contraseña débil se rechaza antes de buscar el email; los emails salen por una cola en segundo plano. Además, esas respuestas duran al menos 500 ms, para que el tiempo tampoco lo delate. El dueño recibe un aviso cuando su cuenta se bloquea.
+- **Regenerar los códigos de recuperación pide la contraseña** y avisa por email.
+- **Un usuario bloqueado por un administrador ya no puede desbloquearse** restableciendo su contraseña.
+- **CI generada**: búsqueda de secretos (gitleaks), CodeQL y todas las reglas de seguridad del compilador (`AnalysisModeSecurity`).
+
+### Corregido
+- El login y demás formularios sensibles usan ventana deslizante: con la fija se podían hacer casi el doble de intentos en el cambio de minuto.
+- El rate limiting por IP agrupa IPv6 por bloque /64 (`ClientIpPartition`): rotar direcciones del mismo bloque ya no evita el límite.
+- Solo los archivos reales de `wwwroot` quedan fuera del límite global: antes, cualquier ruta terminada en una extensión lo evitaba.
+- `Retry-After` se redondea hacia arriba (antes podía salir 0).
+- Una página 404 contaba dos veces en el límite global.
+
+### Cambios al actualizar un proyecto
+- Producción exige `AllowedHosts` y, con seguridad, el certificado de `DataProtection:*` y un envío de emails real.
+
+### Añadido
+- `SecurityHardeningTests` y `RateLimitingTests` en los proyectos generados.
+
 ## [1.0.1] - 2026-12-10
 ### Corregido
 - Paquetes de Microsoft a 10.0.16: la 10.0.15 de `Microsoft.AspNetCore.Identity.EntityFrameworkCore` tiene una vulnerabilidad publicada (GHSA-47j5-f64q-w7xc) y, con los warnings como errores, los proyectos nuevos con seguridad no compilaban.
