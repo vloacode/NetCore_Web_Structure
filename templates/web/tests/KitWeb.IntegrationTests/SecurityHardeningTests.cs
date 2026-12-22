@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
+using KitWeb.Application.Common.Security;
 using KitWeb.Extensions;
 using KitWeb.Infrastructure.Identity;
 
@@ -65,9 +66,9 @@ public sealed class SecurityHardeningTests(WebFactory factory) : IAsyncLifetime
         var principals = scope.ServiceProvider.GetRequiredService<IUserClaimsPrincipalFactory<AppUser>>();
         var required = new ConfigurationBuilder().Build();   // sin configurar, se exige
 
-        Web.Authorization.AdminTwoFactor.IsMissing(await principals.CreateAsync(admin), required).ShouldBeTrue();
+        AdminTwoFactor.IsMissing(await principals.CreateAsync(admin), required).ShouldBeTrue();
         await users.SetTwoFactorEnabledAsync(admin, true);
-        Web.Authorization.AdminTwoFactor.IsMissing(await principals.CreateAsync(admin), required).ShouldBeFalse();
+        AdminTwoFactor.IsMissing(await principals.CreateAsync(admin), required).ShouldBeFalse();
     }
 
     [Fact]

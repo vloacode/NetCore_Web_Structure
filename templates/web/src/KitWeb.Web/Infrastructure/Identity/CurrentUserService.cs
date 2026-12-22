@@ -1,6 +1,5 @@
 using System.Security.Claims;
 using KitWeb.Application.Abstractions.Services;
-using KitWeb.Web.Authorization;
 using KitWeb.Application.Common.Security;
 using KitWeb.Domain.Common;
 

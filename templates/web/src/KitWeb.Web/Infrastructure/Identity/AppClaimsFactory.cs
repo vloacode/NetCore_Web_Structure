@@ -1,7 +1,7 @@
+using KitWeb.Application.Common.Security;
 using System.Security.Claims;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
-using KitWeb.Web.Authorization;
 
 namespace KitWeb.Infrastructure.Identity;
 

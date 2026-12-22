@@ -44,7 +44,7 @@ public sealed class AccountService(
         }
 
         var result = await userManager.UpdateAsync(user);
-        return result.Succeeded ? Result.Success() : Error.FromIdentity(result.Errors);
+        return result.Succeeded ? Result.Success() : result.Errors.ToError();
     }
 
     public async Task<Result> ChangePasswordAsync(ChangePasswordInput input, CancellationToken ct)
@@ -56,7 +56,7 @@ public sealed class AccountService(
         if (!result.Succeeded)
             return result.Errors.Any(e => e.Code == nameof(IdentityErrorDescriber.PasswordMismatch))
                 ? AuthErrors.InvalidPassword
-                : Error.FromIdentity(result.Errors);
+                : result.Errors.ToError();
 
         await signInManager.RefreshSignInAsync(user);   // este navegador sigue con sesión; los demás caen
         await audit.WriteAsync(SecurityEventTypes.PasswordChanged, user.Id, null, ct);

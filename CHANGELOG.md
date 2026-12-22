@@ -24,6 +24,11 @@ Formato basado en [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). E
 ### Cambios al actualizar un proyecto
 - Producción exige `AllowedHosts` y, con seguridad, el certificado de `DataProtection:*` y un envío de emails real.
 
+### Arquitectura
+- **`LayerDependencyTests`**: comprueba la dirección entre capas, el SQL parametrizado y el uso de `TimeProvider`. `ArchitectureTests` suma tres reglas: services sin `DbContext`, con `CancellationToken` y sin entidades en sus contratos.
+- `Application` ya no depende de ASP.NET Identity ni `Infrastructure` de la capa web. `Error.FromIdentity(errores)` pasa a ser `errores.ToError()` en `Infrastructure/Identity`.
+- El README explica cómo se combinan Repository, Onion y features.
+
 ### Añadido
 - `SecurityHardeningTests` y `RateLimitingTests` en los proyectos generados.
 

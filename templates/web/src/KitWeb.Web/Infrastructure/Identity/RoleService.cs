@@ -45,12 +45,12 @@ public sealed class RoleService(RoleManager<AppRole> roleManager, AppDbContext d
         var result = await uow.ExecuteInTransactionAsync(async _ =>
         {
             var created = await roleManager.CreateAsync(role);
-            if (!created.Succeeded) return Result.Failure(Error.FromIdentity(created.Errors));
+            if (!created.Succeeded) return Result.Failure(created.Errors.ToError());
 
             foreach (var permission in permissions)
             {
                 var added = await roleManager.AddClaimAsync(role, new Claim(Permissions.ClaimType, permission));
-                if (!added.Succeeded) return Result.Failure(Error.FromIdentity(added.Errors));
+                if (!added.Succeeded) return Result.Failure(added.Errors.ToError());
             }
             return Result.Success();
         }, ct);
@@ -83,17 +83,17 @@ public sealed class RoleService(RoleManager<AppRole> roleManager, AppDbContext d
             role.Name = newName;
             role.Description = input.Description?.Trim();
             var updated = await roleManager.UpdateAsync(role);
-            if (!updated.Succeeded) return Result.Failure(Error.FromIdentity(updated.Errors));
+            if (!updated.Succeeded) return Result.Failure(updated.Errors.ToError());
 
             foreach (var claim in toRemove)
             {
                 var removed = await roleManager.RemoveClaimAsync(role, claim);
-                if (!removed.Succeeded) return Result.Failure(Error.FromIdentity(removed.Errors));
+                if (!removed.Succeeded) return Result.Failure(removed.Errors.ToError());
             }
             foreach (var permission in toAdd)
             {
                 var added = await roleManager.AddClaimAsync(role, new Claim(Permissions.ClaimType, permission));
-                if (!added.Succeeded) return Result.Failure(Error.FromIdentity(added.Errors));
+                if (!added.Succeeded) return Result.Failure(added.Errors.ToError());
             }
             return Result.Success();
         }, ct);
@@ -112,7 +112,7 @@ public sealed class RoleService(RoleManager<AppRole> roleManager, AppDbContext d
         if (await db.UserRoles.AnyAsync(ur => ur.RoleId == id, ct)) return RoleErrors.HasUsers;
 
         var result = await roleManager.DeleteAsync(role);
-        if (!result.Succeeded) return Error.FromIdentity(result.Errors);
+        if (!result.Succeeded) return result.Errors.ToError();
 
         await audit.WriteAsync(SecurityEventTypes.RoleDeleted, null, $"Rol {role.Name}", ct);
         return Result.Success();
