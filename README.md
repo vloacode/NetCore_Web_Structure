@@ -70,6 +70,7 @@ PageModel → Service (Result<T>) → IUnitOfWork / IRepository → AppDbContext
 | `ai/context-packs.md` | Qué archivos leer para cada tarea (ahorra contexto) |
 | `ai/suggestions-catalog.md` | Capacidades opcionales que la IA sugiere (htmx, exportación, QR de 2FA, caché, jobs…), con referencias oficiales |
 | `ai/references.md` + `.mcp.json` | Documentación oficial para consultar (y MCP de Microsoft Learn para buscarla en vivo) |
+| `docs/sources.md` | Tus propias fuentes: pega una página, blog o video y la IA lo revisa cuando el tema coincida |
 | `docs/` | Plantillas de la documentación del proyecto, que llena `/project-init` |
 | `design/` | Decisiones de diseño del propio kit (no se copian a los proyectos) |
 
