@@ -19,6 +19,7 @@ Implementar el sitio en **ASP.NET Core 10 (Razor Pages)** siguiendo los standard
 ## Archivos a leer
 - `AGENTS.md`, `docs/00-MASTER_CONTEXT.md`, `docs/modules/<módulo>.md`.
 - Según la tarea (ver `ai/context-packs.md`): `standards/07`, `03`, `04`, `06` `[SEC]`, `08`, `15`. Para ver código, abrir el archivo de `templates/` que enlaza el standard.
+- `standards/18-lean-code.md`, siempre: poco código, colecciones y memoria.
 - `ai/references.md` cuando haya dudas sobre una API o versión: consultar la documentación oficial antes de escribir código.
 
 ## Reglas
@@ -38,6 +39,7 @@ Implementar el sitio en **ASP.NET Core 10 (Razor Pages)** siguiendo los standard
 - Resumen de archivos creados o modificados y páginas nuevas.
 
 ## Checklist
+- [ ] Checklist de `standards/18`: nada que sobre, métodos cortos, sin búsquedas en listas dentro de bucles.
 - [ ] Sin marcadores sin reemplazar ni entidades de ejemplo.
 - [ ] Capas respetadas (PageModel → Service → UoW); formularios `Input` y DTOs en las vistas; proyecciones en las lecturas; vistas sin inline.
 - [ ] Validadores para cada request.
